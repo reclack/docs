@@ -98,10 +98,17 @@ them would have you cut off a customer for an outage of ours.
 
 ## Invoices
 
+<Note>
+`invoice.overdue` fires once and never repeats, whatever happens to the
+invoice afterwards. It is independent of the reminder emails: those are an
+option you turn on per invoice and go to your customer, while this always
+fires and goes to you.
+</Note>
+
 | Type | Fires when | Act on it by |
 | --- | --- | --- |
 | `invoice.paid` | An invoice was reconciled against a confirmed transaction. | Closing the bill in your books. |
-| `invoice.overdue` | The due date passed with the invoice still open. | Reaching out, or letting the reminders do it. |
+| `invoice.overdue` | The due date passed with the invoice still open. Once per invoice, within the hour, carrying `due_at` and your `metadata`. | Reaching out, or letting the reminders do it. |
 
 ## Subscriptions
 
