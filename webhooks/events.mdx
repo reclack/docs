@@ -79,6 +79,15 @@ that same `account_id` and `seat`.
 | --- | --- | --- |
 | `payment.succeeded` | A transaction confirmed onchain. | Marking the payment settled in your records. |
 | `payment.failed` | A collection attempt failed for a reason that is the payer's or the chain's: a short balance, an exhausted allowance, a charge the chain refused, or an authorization that has ended. | Noting it. Retries are already scheduled, so most teams keep access on until the subscription pauses. |
+| `payment.flagged` | A settled payment's wallet matched a sanctions designation. Carries `matched_name`, `matched_source` and `matched_ref`. | Deciding what to do about a payment you have already received: refunding it, withholding what it bought, or filing it, depending on your obligations. |
+
+<Note>
+`payment.flagged` never means a payment was stopped. A payment your customer
+signed and broadcast is onchain before Reclack sees it, so screening it is
+after the fact: `payment.succeeded` has already fired for the same payment.
+Reclack screens before submitting only where Reclack is the one submitting,
+which is a subscription renewal.
+</Note>
 
 <Note>
 A collection Reclack held rather than attempted does not emit
@@ -107,6 +116,7 @@ them would have you cut off a customer for an outage of ours.
 | Type | Fires when | Act on it by |
 | --- | --- | --- |
 | `checkout.completed` | A session was paid. | Fulfilling whatever the session was for. |
+| `checkout.abandoned` | A session charging [an upfront amount](/guides/checkout#charging-an-upfront-amount) expired after the one-off settled and before the subscription was authorized. | Refunding the one-off or chasing the customer. The payload carries the payment, the amount and your `metadata`. |
 
 ## Customers
 
@@ -130,7 +140,8 @@ curl -X PATCH "https://api.reclack.com/v1/webhooks/whe_7Fh2PqX9" \
       "subscription.renewed",
       "subscription.cancelled",
       "invoice.paid",
-      "payment.failed"
+      "payment.failed",
+      "payment.flagged"
     ]
   }'
 ```
