@@ -59,8 +59,34 @@ curl -X POST "https://api.reclack.com/v1/invoices/in_0182/reminders" \
   -d '{ "enabled": true }'
 ```
 
-Reminders run before the due date and after it, and they stop the moment the
-invoice is paid. Nobody gets chased for money they already sent.
+Reminders run after the due date, and they stop the moment the invoice is
+paid. Nobody gets chased for money they already sent.
+
+When they go out is yours to set, in Settings. The schedule is a list of days
+after the due date, optionally followed by a repeat:
+
+| You want | Set |
+| --- | --- |
+| A fixed sequence | Days `1, 3, 7, 14`, no repeat |
+| A steady rhythm | No days, repeat every `3`, stop after `5` |
+| Both | Days `1, 3, 7`, then repeat every `14` |
+
+The default is `1, 3, 7, 14`, which chases four times over a fortnight and
+then stops.
+
+<Note>
+No invoice ever sends more than 10 reminders, whatever the schedule says, and
+no two arrive within 24 hours of each other. So an invoice that has been
+overdue for a month does not produce a month of backlog in one morning: it
+works through the sequence a day at a time.
+</Note>
+
+Changing the schedule affects the next reminder each invoice is due, never one
+already sent. Shortening it below what an invoice has already had stops its
+reminders rather than resending any.
+
+The toggle above is per invoice, so a single invoice can opt out of a schedule
+you otherwise run for everyone.
 
 ## Getting the document
 
