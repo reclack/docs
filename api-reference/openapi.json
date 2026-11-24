@@ -2227,6 +2227,19 @@
                     "description": "Seconds until the session expires.",
                     "example": 3600
                   },
+                  "upfront_price_id": {
+                    "type": "string",
+                    "description": "A one-off charged alongside the first payment: a setup fee, a deposit, onboarding, hardware. Must name a price whose cadence is `once`, in the same currency, and only alongside a recurring `price_id`. Mutually exclusive with `upfront_amount`. Paying then takes two settlements rather than one, the one-off first and the subscription second, because the onchain managers require a fixed subscription's first charge to equal its recurring amount. The hosted checkout walks the payer through both, and the one-off is not charged again if they leave and come back."
+                  },
+                  "upfront_amount": {
+                    "type": "string",
+                    "description": "The same charge as an ad hoc figure instead of a catalog price. Mutually exclusive with `upfront_price_id`."
+                  },
+                  "upfront_label": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "What the payer sees the charge called, for example \"Setup fee\". Omit for \"One-time charge\"."
+                  },
                   "metadata": {
                     "type": "object",
                     "additionalProperties": true,
@@ -2871,6 +2884,19 @@
                       "merchant",
                       "customer"
                     ]
+                  },
+                  "upfront_price_id": {
+                    "type": "string",
+                    "description": "A one-off charged alongside the first payment: a setup fee, a deposit, onboarding, hardware. Must name a price whose cadence is `once`, in the same currency, and only alongside a recurring `price_id`. Mutually exclusive with `upfront_amount`. Paying then takes two settlements rather than one, the one-off first and the subscription second, because the onchain managers require a fixed subscription's first charge to equal its recurring amount. The hosted checkout walks the payer through both, and the one-off is not charged again if they leave and come back."
+                  },
+                  "upfront_amount": {
+                    "type": "string",
+                    "description": "The same charge as an ad hoc figure instead of a catalog price. Mutually exclusive with `upfront_price_id`."
+                  },
+                  "upfront_label": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "What the payer sees the charge called, for example \"Setup fee\". Omit for \"One-time charge\"."
                   }
                 },
                 "required": [

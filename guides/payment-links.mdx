@@ -77,6 +77,12 @@ A link can also sell a recurring price. Share it once and it turns into a
 standing plan, with the same approval and collection behaviour as any other
 subscription.
 
+A recurring link can collect a one-off alongside the first payment: a setup
+fee, a deposit, onboarding. Add `upfront_price_id` (a `once` price in the same
+currency) or `upfront_amount`, and `upfront_label` for what the payer sees it
+called. The payer signs twice, the one-off first. See
+[charging an upfront amount](/guides/checkout#charging-an-upfront-amount).
+
 ## What to collect
 
 Nothing is collected by default. Turn on only what you need.

@@ -91,6 +91,9 @@ renders the same page in an iframe, inline or in a dialog.
 | `fee_payer` | `merchant` by default. Set to `customer` to pass the platform fee on, and the page shows it as its own line. |
 | `redirect_url` | Where the payer goes once they have paid. Absent means the hosted confirmation. Only an absolute `http` or `https` URL is accepted. |
 | `expires_in` | Seconds until the session expires. Omit for the default. |
+| `upfront_price_id` | A one-off charged alongside the first payment. Names a `once` price in the same currency, and only works with a recurring `price_id`. See [charging an upfront amount](#charging-an-upfront-amount). |
+| `upfront_amount` | The same charge as a decimal string instead of a catalog price. Use one or the other, never both. |
+| `upfront_label` | What the payer sees the charge called, for example "Setup fee". Omit for "One-time charge". |
 | `metadata` | Anything of yours. Returned on the session and on the events it produces. |
 
 ## What the payer sees
@@ -130,6 +133,81 @@ switch (event.type) {
     break;
 }
 ```
+
+## Charging an upfront amount
+
+A setup fee, a deposit, onboarding, a piece of hardware: a one-off collected
+alongside the first payment of a subscription. Add it to a session that already
+sells a recurring price.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/checkouts" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "price_id": "price_monthly499",
+    "upfront_price_id": "price_setup999"
+  }'
+```
+
+A catalog price keeps the charge in your reporting as the thing you actually
+sell. For a figure you will not reuse, send `upfront_amount: "999.00"` instead.
+
+The payer sees the charge on its own line at checkout. Name it with
+`upfront_label` so it reads in your words rather than ours:
+
+```json
+{ "upfront_label": "Setup fee" }
+```
+
+Leave it out and the line reads "One-time charge". It deliberately does not
+borrow the product's name: that row sits directly above the subscription it
+belongs to, where the product's name would read as the subscription rather
+than as a separate charge.
+
+### It is two payments, not one
+
+The payer signs twice: the one-off first, then the subscription. The hosted
+page explains both charges before either is signed and tells the payer to
+expect two prompts.
+
+The order is enforced. A subscription cannot be authorized until the one-off
+that belongs to it has settled.
+
+### What you receive
+
+| Event | When |
+| --- | --- |
+| `payment.succeeded` | The one-off settled. |
+| `subscription.created` | The subscription was authorized. |
+| `checkout.completed` | Both are done. |
+| `checkout.abandoned` | The session expired with only the one-off paid. |
+
+Grant access on `checkout.completed`, not on the first `payment.succeeded`.
+Half a purchase is not a purchase, and the half that can still be abandoned is
+exactly the one that fires first.
+
+### If the payer leaves halfway
+
+Their one-off is recorded and they are not charged for it again. Reopening the
+session finds the payment they already made and resumes at the subscription, so
+coming back finishes the purchase rather than starting it over.
+
+If they never come back, the session expires and you receive
+`checkout.abandoned`, carrying the payment, the amount and your `metadata`.
+That event exists because nothing else would tell you: `checkout.completed`
+never fires, and the `payment.succeeded` for the one-off arrived before anyone
+knew it would be the end of the story.
+
+There is no automatic refund. The money went straight to your own wallet
+rather than to Reclack, so sending it back is your decision to make and your
+transaction to sign.
+
+<Note>
+Upfront charges settle on EVM chains today. A session that carries one does not
+offer Solana: both halves work there on their own, but the hosted page settles
+one Solana payment per attempt and would stop after the upfront charge.
+</Note>
 
 ## Sessions that are interrupted
 
