@@ -92,9 +92,6 @@ renders the same page in an iframe, inline or in a dialog.
 | `fee_payer` | `merchant` by default. Set to `customer` to pass the platform fee on, and the page shows it as its own line. |
 | `redirect_url` | Where the payer goes once they have paid. Absent means the hosted confirmation. Only an absolute `http` or `https` URL is accepted. |
 | `expires_in` | Seconds until the session expires. Omit for the default. |
-| `upfront_price_id` | A one-off charged alongside the first payment. Names a `once` price in the same currency, and only works with a recurring `price_id`. See [charging an upfront amount](#charging-an-upfront-amount). |
-| `upfront_amount` | The same charge as a decimal string instead of a catalog price. Use one or the other, never both. |
-| `upfront_label` | What the payer sees the charge called, for example "Setup fee". Omit for "One-time charge". |
 | `metadata` | Anything of yours. Returned on the session and on the events it produces. |
 
 ## What the payer sees
@@ -135,38 +132,27 @@ switch (event.type) {
 }
 ```
 
-## Charging an upfront amount
+## Charging a setup fee
 
 A setup fee, a deposit, onboarding, a piece of hardware: a one-off collected
-alongside the first payment of a subscription. Add it to a session that already
-sells a recurring price.
+alongside the first payment of a subscription. Send both as `items`, the fee
+as a `once` price beside the recurring one.
 
 ```bash
 curl -X POST "https://api.reclack.com/v1/checkouts" \
   -H "Api-Key: $RECLACK_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "price_id": "price_monthly499",
-    "upfront_price_id": "price_setup999"
+    "items": [
+      { "price_id": "price_setup999" },
+      { "price_id": "price_monthly499" }
+    ]
   }'
 ```
 
-A catalog price keeps the charge in your reporting as the thing you actually
-sell. For a figure you will not reuse, send `upfront_amount: "999.00"` instead.
-
-The payer sees the charge on its own line at checkout. Name it with
-`upfront_label` so it reads in your words rather than ours:
-
-```json
-{ "upfront_label": "Setup fee" }
-```
-
-Leave it out and the line reads "One-time charge". It deliberately does not
-borrow the product's name: that row sits directly above the subscription it
-belongs to, where the product's name would read as the subscription rather
-than as a separate charge.
-
-### It is two payments, not one
+Both lines are catalog prices, so the fee shows up in your reporting as the
+thing you actually sell rather than as an amount with no product behind it.
+The payer sees it on its own line at checkout, named after its product.
 
 The payer signs twice: the one-off first, then the subscription. The hosted
 page explains both charges before either is signed and tells the payer to
@@ -205,9 +191,9 @@ rather than to Reclack, so sending it back is your decision to make and your
 transaction to sign.
 
 <Note>
-Upfront charges settle on EVM chains today. A session that carries one does not
-offer Solana: both halves work there on their own, but the hosted page settles
-one Solana payment per attempt and would stop after the upfront charge.
+A session mixing one-off and recurring lines settles on EVM chains today, and
+does not offer Solana: both halves work there on their own, but the hosted
+page settles one Solana payment per attempt and would stop after the one-off.
 </Note>
 
 ## Selling several products
@@ -219,7 +205,7 @@ session:
 {
   "items": [
     { "price_id": "price_7Fh2PqX9" },
-    { "price_id": "price_2Kd8Lm4Q", "quantity": 3 }
+    { "price_id": "price_2Kd8Lm4Q", "quantity": { "value": 3 } }
   ],
   "customer": { "email": "ada@example.com" }
 }
@@ -235,9 +221,9 @@ as separate legs of one payment. Recurring lines must share one billing
 period, and each price may appear once — raise its `quantity` rather than
 listing it twice. Up to 20 lines.
 
-Set `quantity_adjustable` on a line to let the payer change how many, bounded
-by `quantity_min` and `quantity_max`. A minimum of `0` lets them take the line
-off entirely.
+Set `quantity.adjustable` on a line to let the payer change how many before
+they sign. A checkout is a quote already given, so unlike a payment link it
+carries no range for them to move within.
 
 ## Sessions that are interrupted
 

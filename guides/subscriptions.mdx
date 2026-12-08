@@ -31,10 +31,10 @@ curl -X POST "https://api.reclack.com/v1/checkouts" \
 When the payment confirms you receive `subscription.created`, carrying the
 subscription id, the customer, the amount and the next charge date.
 
-To collect a setup fee or deposit alongside the first payment, add
-`upfront_price_id` or `upfront_amount` to the same session. The payer signs
-twice, the one-off first, and you receive `checkout.completed` once both are
-done. See [charging an upfront amount](/guides/checkout#charging-an-upfront-amount).
+To collect a setup fee or deposit alongside the first payment, send both as
+`items`, the fee as a `once` price. The payer signs twice, the one-off first,
+and you receive `checkout.completed` once both are done. See
+[charging a setup fee](/guides/checkout#charging-a-setup-fee).
 
 ## Carrying your own reference
 

@@ -123,7 +123,7 @@ fires and goes to you.
 | Type | Fires when | Act on it by |
 | --- | --- | --- |
 | `checkout.completed` | A session was paid. | Fulfilling whatever the session was for. |
-| `checkout.abandoned` | A session charging [an upfront amount](/guides/checkout#charging-an-upfront-amount) expired after the one-off settled and before the subscription was authorized. | Refunding the one-off or chasing the customer. The payload carries the payment, the amount and your `metadata`. |
+| `checkout.abandoned` | A session [charging a setup fee](/guides/checkout#charging-a-setup-fee) expired after the one-off settled and before the subscription was authorized. | Refunding the one-off or chasing the customer. The payload carries the payment, the amount and your `metadata`. |
 
 ## Customers
 

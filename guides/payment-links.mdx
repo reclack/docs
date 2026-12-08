@@ -22,7 +22,7 @@ curl -X POST "https://api.reclack.com/v1/payment-links" \
     "name": "Premium Research Access",
     "type": "fixed",
     "price_id": "price_7Fh2PqX9",
-    "collect_email": true,
+    "collect": { "email": true },
     "after_completion": "message",
     "confirmation_message": "Thanks. Your access is live."
   }'
@@ -78,10 +78,9 @@ standing plan, with the same approval and collection behaviour as any other
 subscription.
 
 A recurring link can collect a one-off alongside the first payment: a setup
-fee, a deposit, onboarding. Add `upfront_price_id` (a `once` price in the same
-currency) or `upfront_amount`, and `upfront_label` for what the payer sees it
-called. The payer signs twice, the one-off first. See
-[charging an upfront amount](/guides/checkout#charging-an-upfront-amount).
+fee, a deposit, onboarding. Add it to `items` as a `once` price beside the
+recurring one. The payer signs twice, the one-off first. See
+[selling several products](#selling-several-products).
 
 ## Selling several products
 
@@ -94,9 +93,9 @@ URL. Each line names a catalog price and how many of it.
   "type": "fixed",
   "items": [
     { "price_id": "price_7Fh2PqX9" },
-    { "price_id": "price_2Kd8Lm4Q", "quantity": 3 },
-    { "price_id": "price_9Rt5Vn1W", "quantity": 1, "quantity_adjustable": true,
-      "quantity_min": 1, "quantity_max": 10 }
+    { "price_id": "price_2Kd8Lm4Q", "quantity": { "value": 3 } },
+    { "price_id": "price_9Rt5Vn1W",
+      "quantity": { "value": 1, "adjustable": true, "min": 1, "max": 10 } }
   ]
 }
 ```
@@ -113,8 +112,8 @@ checkout, and only the recurring part comes back:
 | each period after | the recurring lines alone |
 
 The response carries `due_now` and `recurring` so you never add this up
-yourself. The two settle as separate legs of one payment, the same mechanism
-an upfront charge already uses.
+yourself. The two settle as separate legs of one payment, which is also how a
+setup fee, a deposit or onboarding is charged: add it as a `once` price.
 
 Two rules the API enforces, both for the same reason — a link that cannot
 describe itself honestly should not exist:
@@ -124,8 +123,8 @@ describe itself honestly should not exist:
 - **Each price appears once.** The same product twice is a quantity, and
   allowing both spellings means two totals that have to agree.
 
-Set `quantity_adjustable` to let the payer change a quantity on the hosted
-page, bounded by `quantity_min` and `quantity_max`. A minimum of `0` lets them
+Set `quantity.adjustable` to let the payer change a quantity on the hosted
+page, bounded by `quantity.min` and `quantity.max`. A minimum of `0` lets them
 take the line off entirely. Up to 20 lines per link.
 
 ## What to collect
@@ -134,9 +133,9 @@ Nothing is collected by default. Turn on only what you need.
 
 | Field | Effect |
 | --- | --- |
-| `collect_email` | Asks for an email. Useful for receipts your customer will look for later. |
-| `collect_name` | Asks for a name. Shown on the receipt. |
-| `collect_phone`, `collect_address` | Asks for those. Leave off unless you have a reason. |
+| `collect.email` | Asks for an email. Useful for receipts your customer will look for later. |
+| `collect.name` | Asks for a name. Shown on the receipt. |
+| `collect.phone`, `collect.address` | Asks for those. Leave off unless you have a reason. |
 | `max_payments` | Stops accepting payments after this many. |
 
 Even a link that asks for nothing still records the customer, matched on the
