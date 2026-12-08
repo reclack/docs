@@ -83,6 +83,51 @@ currency) or `upfront_amount`, and `upfront_label` for what the payer sees it
 called. The payer signs twice, the one-off first. See
 [charging an upfront amount](/guides/checkout#charging-an-upfront-amount).
 
+## Selling several products
+
+Send `items` instead of `price_id` to put more than one product behind one
+URL. Each line names a catalog price and how many of it.
+
+```json
+{
+  "name": "Launch bundle",
+  "type": "fixed",
+  "items": [
+    { "price_id": "price_7Fh2PqX9" },
+    { "price_id": "price_2Kd8Lm4Q", "quantity": 3 },
+    { "price_id": "price_9Rt5Vn1W", "quantity": 1, "quantity_adjustable": true,
+      "quantity_min": 1, "quantity_max": 10 }
+  ]
+}
+```
+
+Send `items` or `price_id`, never both: two lists of products are two answers
+about what the payer is buying, and a request carrying both is refused.
+
+A list may mix one-off and recurring lines. Everything is collected at
+checkout, and only the recurring part comes back:
+
+| | charged |
+| --- | --- |
+| at checkout | every one-off line, plus the first period of every recurring one |
+| each period after | the recurring lines alone |
+
+The response carries `due_now` and `recurring` so you never add this up
+yourself. The two settle as separate legs of one payment, the same mechanism
+an upfront charge already uses.
+
+Two rules the API enforces, both for the same reason — a link that cannot
+describe itself honestly should not exist:
+
+- **Recurring lines share one billing period.** "Then $125.00 per month" has
+  no truthful ending for a link billing monthly and yearly at once.
+- **Each price appears once.** The same product twice is a quantity, and
+  allowing both spellings means two totals that have to agree.
+
+Set `quantity_adjustable` to let the payer change a quantity on the hosted
+page, bounded by `quantity_min` and `quantity_max`. A minimum of `0` lets them
+take the line off entirely. Up to 20 lines per link.
+
 ## What to collect
 
 Nothing is collected by default. Turn on only what you need.

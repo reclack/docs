@@ -35,6 +35,16 @@ curl -X POST "https://api.reclack.com/v1/invoices" \
 A new invoice starts as a draft. Drafts can be edited freely, which is the
 point of them: a sent invoice must not move under the customer who received it.
 
+<Note>
+`line_items` have to come to `amount`. Above, four seats at 20.00 and one
+retainer at 40.00 make the 120.00 charged. A set that does not add up is
+refused rather than stored, because an invoice whose lines disagree with its
+total invites the customer to work out which number is wrong.
+
+Omit `line_items` entirely and the invoice carries a single line for its own
+amount, described from the period it covers.
+</Note>
+
 ## Sending it
 
 ```bash

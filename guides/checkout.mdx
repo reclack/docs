@@ -85,6 +85,7 @@ renders the same page in an iframe, inline or in a dialog.
 | Field | Notes |
 | --- | --- |
 | `price_id` | The price being sold. Carries the amount, the cadence and the networks it can settle on. |
+| `items` | Several products instead of one. Send this or `price_id`, never both. See [selling several products](#selling-several-products). |
 | `amount` | Use instead of `price_id` for a one-off that is not in your catalog. A decimal string. |
 | `networks` | Narrow the price's networks to the ones you want for this session. |
 | `customer` | Email, name, or an existing customer id. A new customer is created if none matches. |
@@ -208,6 +209,35 @@ Upfront charges settle on EVM chains today. A session that carries one does not
 offer Solana: both halves work there on their own, but the hosted page settles
 one Solana payment per attempt and would stop after the upfront charge.
 </Note>
+
+## Selling several products
+
+Send `items` instead of `price_id` to put more than one product in one
+session:
+
+```json
+{
+  "items": [
+    { "price_id": "price_7Fh2PqX9" },
+    { "price_id": "price_2Kd8Lm4Q", "quantity": 3 }
+  ],
+  "customer": { "email": "ada@example.com" }
+}
+```
+
+Each line is priced from the catalog when the session opens, and that figure
+is what it costs from then on. A price edited while the payer is reading the
+page cannot move the amount they are about to sign.
+
+A list may mix one-off and recurring lines. Everything is collected at
+checkout; only the recurring part comes back each period, and the two settle
+as separate legs of one payment. Recurring lines must share one billing
+period, and each price may appear once — raise its `quantity` rather than
+listing it twice. Up to 20 lines.
+
+Set `quantity_adjustable` on a line to let the payer change how many, bounded
+by `quantity_min` and `quantity_max`. A minimum of `0` lets them take the line
+off entirely.
 
 ## Sessions that are interrupted
 
