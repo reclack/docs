@@ -88,7 +88,7 @@ renders the same page in an iframe, inline or in a dialog.
 | `items` | Several products instead of one. Send this or `price_id`, never both. See [selling several products](#selling-several-products). |
 | `amount` | Use instead of `price_id` for a one-off that is not in your catalog. A decimal string. |
 | `networks` | Narrow the price's networks to the ones you want for this session. |
-| `customer` | Email, name, or an existing customer id. A new customer is created if none matches. |
+| `customer` | What you know about the payer. `external_id` attaches the payment to a customer you already hold; `email` and `name` save the page asking and say where the receipt goes. See [attaching to a customer you hold](#attaching-to-a-customer-you-hold). |
 | `fee_payer` | `merchant` by default. Set to `customer` to pass the platform fee on, and the page shows it as its own line. |
 | `redirect_url` | Where the payer goes once they have paid. Absent means the hosted confirmation. Only an absolute `http` or `https` URL is accepted. |
 | `expires_in` | Seconds until the session expires. Omit for the default. |
@@ -224,6 +224,35 @@ listing it twice. Up to 20 lines.
 Set `quantity.adjustable` on a line to let the payer change how many before
 they sign. A checkout is a quote already given, so unlike a payment link it
 carries no range for them to move within.
+
+## Attaching to a customer you hold
+
+Send your own id for the person as `customer.external_id` and the payment
+lands on that customer, whatever wallet they sign from and whatever address
+they use.
+
+```json
+{
+  "price_id": "price_monthly499",
+  "customer": { "external_id": "cus_8812", "email": "dana@acme.dev" }
+}
+```
+
+Without it, a payer is recognised by the wallet they sign from and the email
+they give, which is good enough until the same person pays from a second
+wallet under a different address. Your id is the one answer nobody has to
+infer, so it is matched first.
+
+If the id is new to us and the payer turns out to be someone already known by
+wallet or email, the id is written onto that existing customer rather than
+starting a second one beside them. An id already in use stays with the
+customer that holds it: it is unique within your workspace.
+
+<Note>
+This attaches when the payment creates a subscription. A one-off payment does
+not create a customer record today, so an `external_id` on one is stored with
+the session and carried on its events, but has nothing to attach to yet.
+</Note>
 
 ## Sessions that are interrupted
 

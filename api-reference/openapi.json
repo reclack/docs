@@ -2248,8 +2248,14 @@
                   },
                   "customer": {
                     "type": "object",
-                    "description": "Whatever you already know about who is paying. `email` and `name` are the two Reclack reads: supplying them stops the hosted page asking for them again, and the receipt goes to that address. Anything else is stored against the session and carried on its events, untouched. None of it is identity, which is the wallet that signs.",
+                    "description": "Whatever you already know about who is paying. `external_id` attaches the payment to a customer you hold, and `email` and `name` save the hosted page asking for them again and say where the receipt goes. Anything else is stored against the session and carried on its events, untouched. None of it is identity, which is the wallet that signs.",
                     "properties": {
+                      "external_id": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "description": "Your own id for this person. The payment attaches to the customer you already hold under it, however they pay and whatever address they sign from. Unknown to us and the payer turns out to be someone we know by wallet or email, it is written onto that customer instead of starting a second one. Also accepted as `externalId` or `customer_external_id`.",
+                        "example": "cus_8812"
+                      },
                       "email": {
                         "type": "string",
                         "format": "email",
