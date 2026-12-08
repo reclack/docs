@@ -2185,7 +2185,7 @@
                 "properties": {
                   "price_id": {
                     "type": "string",
-                    "description": "A price from your catalog.",
+                    "description": "A price from your catalog. Omit when sending `items`.",
                     "example": "price_7Fh2PqX9"
                   },
                   "amount": {
@@ -2244,6 +2244,13 @@
                     "type": "object",
                     "additionalProperties": true,
                     "description": "Your own keys. Returned on the session, on its events, and on the subscription a recurring checkout creates."
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LineItemInput"
+                    },
+                    "description": "Several products on one checkout. Send this or `price_id`, never both. Each line is priced from the catalog when the session opens and that figure is what it costs from then on, so a price edited while the payer is reading the page cannot move the amount they are about to sign. The same cadence rule as a payment link applies."
                   }
                 }
               }
@@ -2824,7 +2831,7 @@
                   },
                   "price_id": {
                     "type": "string",
-                    "description": "Required for a fixed price.",
+                    "description": "The price this link sells. Required for a fixed price unless `items` is sent instead.",
                     "example": "price_7Fh2PqX9"
                   },
                   "min_amount": {
@@ -2897,6 +2904,13 @@
                     "type": "string",
                     "maxLength": 64,
                     "description": "What the payer sees the charge called, for example \"Setup fee\". Omit for \"One-time charge\"."
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LineItemInput"
+                    },
+                    "description": "Several products on one link. Send this or `price_id`, never both; a request carrying both is refused. Recurring lines must share one billing period, because \"then X per month\" has no honest answer for a link billing monthly and yearly at once. A list may mix one-off and recurring lines: everything is collected at checkout, and only the recurring part comes back each period. Up to 20 lines, each naming a different price, since the same product twice is a quantity."
                   }
                 },
                 "required": [
@@ -3139,6 +3153,13 @@
                   "redirect_url": {
                     "type": "string",
                     "example": "https://acme.dev/thanks"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/LineItemInput"
+                    },
+                    "description": "Several products on one link. Send this or `price_id`, never both; a request carrying both is refused. Recurring lines must share one billing period, because \"then X per month\" has no honest answer for a link billing monthly and yearly at once. A list may mix one-off and recurring lines: everything is collected at checkout, and only the recurring part comes back each period. Up to 20 lines, each naming a different price, since the same product twice is a quantity."
                   }
                 }
               }
@@ -5003,7 +5024,8 @@
             "type": "string",
             "example": "20.00"
           }
-        }
+        },
+        "description": "One line on an invoice. Lines must come to the invoice's own `amount`; a set that does not is refused."
       },
       "Invoice": {
         "type": "object",
@@ -5115,6 +5137,13 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-10-18T22:07:41Z"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineItem"
+            },
+            "description": "What the invoice is for, line by line. The lines come to `amount`."
           }
         }
       },
@@ -5186,6 +5215,13 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-10-18T22:07:41Z"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLinkItem"
+            },
+            "description": "What the session sells, each line priced as it was quoted when the session opened."
           }
         }
       },
@@ -5282,6 +5318,36 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-10-18T22:07:41Z"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLinkItem"
+            },
+            "description": "What the link sells, in the order you arranged it. A link selling one product has one line, and `price_id` above mirrors whichever line sets the schedule."
+          },
+          "due_now": {
+            "type": "string",
+            "description": "Everything collected at checkout: the one-off lines plus the first period of the recurring ones.",
+            "example": "1626.000000"
+          },
+          "due_now_atomic": {
+            "type": "string",
+            "example": "1626000000"
+          },
+          "recurring": {
+            "type": "string",
+            "description": "What comes back each period after the first. Absent when nothing renews.",
+            "example": "125.000000"
+          },
+          "recurring_atomic": {
+            "type": "string",
+            "example": "125000000"
+          },
+          "recurring_every": {
+            "type": "string",
+            "description": "The period `recurring` is charged on.",
+            "example": "monthly"
           }
         }
       },
@@ -5656,6 +5722,13 @@
           "status": {
             "type": "string",
             "example": "open"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentLinkItem"
+            },
+            "description": "What the payer is buying, line by line, when the payable sells more than one thing. Absent for a single product, which the amount fields already describe."
           }
         }
       },
@@ -5702,6 +5775,83 @@
           "receipt_url": {
             "type": "string",
             "example": "https://pay.reclack.com/pay/txn_2e2df306"
+          }
+        }
+      },
+      "LineItemInput": {
+        "type": "object",
+        "required": [
+          "price_id"
+        ],
+        "properties": {
+          "price_id": {
+            "type": "string",
+            "description": "The catalog price this line sells.",
+            "example": "price_7Fh2PqX9"
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "How many. Defaults to 1.",
+            "example": 2,
+            "default": 1
+          },
+          "quantity_adjustable": {
+            "type": "boolean",
+            "description": "Lets the payer change the quantity on the hosted page. Off unless you say otherwise.",
+            "default": false
+          },
+          "quantity_min": {
+            "type": "integer",
+            "description": "The lowest the payer may go, when the line is adjustable. Omit for no floor. Zero lets them take the line off entirely.",
+            "example": 1
+          },
+          "quantity_max": {
+            "type": "integer",
+            "description": "The highest the payer may go, when the line is adjustable. Omit for no ceiling.",
+            "example": 10
+          }
+        }
+      },
+      "PaymentLinkItem": {
+        "type": "object",
+        "properties": {
+          "product_name": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "quantity": {
+            "type": "integer",
+            "example": 2
+          },
+          "quantity_adjustable": {
+            "type": "boolean",
+            "example": false
+          },
+          "quantity_min": {
+            "type": "integer",
+            "example": 1
+          },
+          "quantity_max": {
+            "type": "integer",
+            "example": 10
+          },
+          "amount": {
+            "type": "string",
+            "description": "What this line costs: the unit price times the quantity.",
+            "example": "250.000000"
+          },
+          "amount_atomic": {
+            "type": "string",
+            "description": "The same figure in integer atomic units.",
+            "example": "250000000"
+          },
+          "recurring": {
+            "type": "boolean",
+            "description": "Whether this line comes back after the first payment.",
+            "example": true
+          },
+          "price": {
+            "$ref": "#/components/schemas/Price"
           }
         }
       }
