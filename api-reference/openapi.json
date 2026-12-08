@@ -2266,7 +2266,7 @@
                     "example": {
                       "email": "ada@example.com",
                       "name": "Ada Lovelace",
-                      "your_id": "cus_8812"
+                      "external_id": "cus_8812"
                     }
                   },
                   "fee_payer": {
