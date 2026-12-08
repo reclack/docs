@@ -148,7 +148,7 @@
                       "networks": {
                         "type": "array",
                         "items": {
-                          "type": "string"
+                          "$ref": "#/components/schemas/Network"
                         },
                         "description": "Networks this price may settle on.",
                         "example": [
@@ -157,7 +157,7 @@
                         ]
                       },
                       "network": {
-                        "type": "string",
+                        "$ref": "#/components/schemas/Network",
                         "description": "A single network, when there is only one.",
                         "example": "base"
                       },
@@ -557,7 +557,7 @@
                   "networks": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "$ref": "#/components/schemas/Network"
                     },
                     "description": "Networks this price may settle on.",
                     "example": [
@@ -566,7 +566,7 @@
                     ]
                   },
                   "network": {
-                    "type": "string",
+                    "$ref": "#/components/schemas/Network",
                     "description": "A single network, when there is only one.",
                     "example": "base"
                   },
@@ -1457,7 +1457,7 @@
                   "networks": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "$ref": "#/components/schemas/Network"
                     },
                     "description": "Networks the customer may pay on.",
                     "example": [
@@ -1466,7 +1466,7 @@
                     ]
                   },
                   "network": {
-                    "type": "string",
+                    "$ref": "#/components/schemas/Network",
                     "description": "A single network.",
                     "example": "base"
                   },
@@ -2196,7 +2196,7 @@
                   "networks": {
                     "type": "array",
                     "items": {
-                      "type": "string"
+                      "$ref": "#/components/schemas/Network"
                     },
                     "description": "Narrow the networks for this session.",
                     "example": [
@@ -2391,7 +2391,7 @@
                 "type": "object",
                 "properties": {
                   "network": {
-                    "type": "string",
+                    "$ref": "#/components/schemas/Network",
                     "description": "Which network the payer chose.",
                     "example": "base"
                   },
@@ -2837,7 +2837,7 @@
                     "example": "25.00"
                   },
                   "network": {
-                    "type": "string",
+                    "$ref": "#/components/schemas/Network",
                     "description": "A single network, when the link is not built from a price.",
                     "example": "base"
                   },
@@ -4346,7 +4346,7 @@
                 "type": "object",
                 "properties": {
                   "network": {
-                    "type": "string",
+                    "$ref": "#/components/schemas/Network",
                     "example": "base"
                   },
                   "address": {
@@ -5895,6 +5895,23 @@
             }
           }
         }
+      },
+      "Network": {
+        "type": "string",
+        "enum": [
+          "arc",
+          "arc-testnet",
+          "base",
+          "base-sepolia",
+          "ethereum",
+          "ethereum-sepolia",
+          "polygon",
+          "polygon-amoy",
+          "solana",
+          "solana-devnet"
+        ],
+        "description": "A chain Reclack settles on. Each testnet pairs with its mainnet, and a workspace only ever offers the set matching its mode: test mode offers the testnets, live mode the mainnets. A name this workspace cannot be paid on is refused.",
+        "example": "base"
       }
     }
   }
