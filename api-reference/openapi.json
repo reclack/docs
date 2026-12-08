@@ -2227,19 +2227,6 @@
                     "description": "Seconds until the session expires.",
                     "example": 3600
                   },
-                  "upfront_price_id": {
-                    "type": "string",
-                    "description": "A one-off charged alongside the first payment: a setup fee, a deposit, onboarding, hardware. Must name a price whose cadence is `once`, in the same currency, and only alongside a recurring `price_id`. Mutually exclusive with `upfront_amount`. Paying then takes two settlements rather than one, the one-off first and the subscription second, because the onchain managers require a fixed subscription's first charge to equal its recurring amount. The hosted checkout walks the payer through both, and the one-off is not charged again if they leave and come back."
-                  },
-                  "upfront_amount": {
-                    "type": "string",
-                    "description": "The same charge as an ad hoc figure instead of a catalog price. Mutually exclusive with `upfront_price_id`."
-                  },
-                  "upfront_label": {
-                    "type": "string",
-                    "maxLength": 64,
-                    "description": "What the payer sees the charge called, for example \"Setup fee\". Omit for \"One-time charge\"."
-                  },
                   "metadata": {
                     "type": "object",
                     "additionalProperties": true,
@@ -2248,7 +2235,7 @@
                   "items": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/components/schemas/LineItemInput"
+                      "$ref": "#/components/schemas/CheckoutLineItemInput"
                     },
                     "description": "Several products on one checkout. Send this or `price_id`, never both. Each line is priced from the catalog when the session opens and that figure is what it costs from then on, so a price edited while the payer is reading the page cannot move the amount they are about to sign. The same cadence rule as a payment link applies."
                   }
@@ -2854,17 +2841,24 @@
                     "description": "A single network, when the link is not built from a price.",
                     "example": "base"
                   },
-                  "collect_email": {
-                    "type": "boolean"
-                  },
-                  "collect_name": {
-                    "type": "boolean"
-                  },
-                  "collect_phone": {
-                    "type": "boolean"
-                  },
-                  "collect_address": {
-                    "type": "boolean"
+                  "collect": {
+                    "type": "object",
+                    "description": "What the hosted page asks the payer for. An omitted field leaves the link as it already is.",
+                    "properties": {
+                      "email": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "name": {
+                        "type": "boolean"
+                      },
+                      "address": {
+                        "type": "boolean"
+                      },
+                      "phone": {
+                        "type": "boolean"
+                      }
+                    }
                   },
                   "max_payments": {
                     "type": "integer",
@@ -2891,19 +2885,6 @@
                       "merchant",
                       "customer"
                     ]
-                  },
-                  "upfront_price_id": {
-                    "type": "string",
-                    "description": "A one-off charged alongside the first payment: a setup fee, a deposit, onboarding, hardware. Must name a price whose cadence is `once`, in the same currency, and only alongside a recurring `price_id`. Mutually exclusive with `upfront_amount`. Paying then takes two settlements rather than one, the one-off first and the subscription second, because the onchain managers require a fixed subscription's first charge to equal its recurring amount. The hosted checkout walks the payer through both, and the one-off is not charged again if they leave and come back."
-                  },
-                  "upfront_amount": {
-                    "type": "string",
-                    "description": "The same charge as an ad hoc figure instead of a catalog price. Mutually exclusive with `upfront_price_id`."
-                  },
-                  "upfront_label": {
-                    "type": "string",
-                    "maxLength": 64,
-                    "description": "What the payer sees the charge called, for example \"Setup fee\". Omit for \"One-time charge\"."
                   },
                   "items": {
                     "type": "array",
@@ -3133,11 +3114,24 @@
                       "inactive"
                     ]
                   },
-                  "collect_email": {
-                    "type": "boolean"
-                  },
-                  "collect_name": {
-                    "type": "boolean"
+                  "collect": {
+                    "type": "object",
+                    "description": "What the hosted page asks the payer for. An omitted field leaves the link as it already is.",
+                    "properties": {
+                      "email": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "name": {
+                        "type": "boolean"
+                      },
+                      "address": {
+                        "type": "boolean"
+                      },
+                      "phone": {
+                        "type": "boolean"
+                      }
+                    }
                   },
                   "after_completion": {
                     "type": "string",
@@ -5272,17 +5266,23 @@
             "type": "string",
             "example": "25.00"
           },
-          "collect_email": {
-            "type": "boolean"
-          },
-          "collect_name": {
-            "type": "boolean"
-          },
-          "collect_phone": {
-            "type": "boolean"
-          },
-          "collect_address": {
-            "type": "boolean"
+          "collect": {
+            "type": "object",
+            "description": "What the hosted page asks the payer for.",
+            "properties": {
+              "email": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "boolean"
+              },
+              "address": {
+                "type": "boolean"
+              },
+              "phone": {
+                "type": "boolean"
+              }
+            }
           },
           "max_payments": {
             "type": "integer"
@@ -5790,25 +5790,31 @@
             "example": "price_7Fh2PqX9"
           },
           "quantity": {
-            "type": "integer",
-            "description": "How many. Defaults to 1.",
-            "example": 2,
-            "default": 1
-          },
-          "quantity_adjustable": {
-            "type": "boolean",
-            "description": "Lets the payer change the quantity on the hosted page. Off unless you say otherwise.",
-            "default": false
-          },
-          "quantity_min": {
-            "type": "integer",
-            "description": "The lowest the payer may go, when the line is adjustable. Omit for no floor. Zero lets them take the line off entirely.",
-            "example": 1
-          },
-          "quantity_max": {
-            "type": "integer",
-            "description": "The highest the payer may go, when the line is adjustable. Omit for no ceiling.",
-            "example": 10
+            "type": "object",
+            "description": "How many of this line, and whether the payer may change it.",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "description": "How many. Defaults to 1.",
+                "example": 2,
+                "default": 1
+              },
+              "adjustable": {
+                "type": "boolean",
+                "description": "Lets the payer change the quantity on the hosted page. Off unless you say otherwise.",
+                "default": false
+              },
+              "min": {
+                "type": "integer",
+                "description": "The lowest the payer may go, when the line is adjustable. Omit for no floor. Zero lets them take the line off entirely.",
+                "example": 1
+              },
+              "max": {
+                "type": "integer",
+                "description": "The highest the payer may go, when the line is adjustable. Omit for no ceiling.",
+                "example": 10
+              }
+            }
           }
         }
       },
@@ -5820,20 +5826,25 @@
             "example": "Growth"
           },
           "quantity": {
-            "type": "integer",
-            "example": 2
-          },
-          "quantity_adjustable": {
-            "type": "boolean",
-            "example": false
-          },
-          "quantity_min": {
-            "type": "integer",
-            "example": 1
-          },
-          "quantity_max": {
-            "type": "integer",
-            "example": 10
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "example": 2
+              },
+              "adjustable": {
+                "type": "boolean",
+                "example": false
+              },
+              "min": {
+                "type": "integer",
+                "example": 1
+              },
+              "max": {
+                "type": "integer",
+                "example": 10
+              }
+            }
           },
           "amount": {
             "type": "string",
@@ -5852,6 +5863,36 @@
           },
           "price": {
             "$ref": "#/components/schemas/Price"
+          }
+        }
+      },
+      "CheckoutLineItemInput": {
+        "type": "object",
+        "required": [
+          "price_id"
+        ],
+        "properties": {
+          "price_id": {
+            "type": "string",
+            "description": "The catalog price this line sells.",
+            "example": "price_7Fh2PqX9"
+          },
+          "quantity": {
+            "type": "object",
+            "description": "How many of this line, and whether the payer may change it before signing.",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "description": "How many. Defaults to 1.",
+                "example": 2,
+                "default": 1
+              },
+              "adjustable": {
+                "type": "boolean",
+                "description": "Lets the payer change the quantity on the hosted page. Off unless you say otherwise.",
+                "default": false
+              }
+            }
           }
         }
       }
