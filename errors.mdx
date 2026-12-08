@@ -77,6 +77,29 @@ Successful responses are just as plain. Objects and lists come back under
     lowercase names such as `base`.
   </Accordion>
 
+  <Accordion title="400 on a list of products">
+    A payment link or checkout selling several products has rules its own
+    shape has to satisfy, and each one answers with the `code` that says which
+    was broken.
+
+    | `code` | What it means |
+    | --- | --- |
+    | `line_items_required` | The list is empty. Something has to be sold. |
+    | `price_and_items` | Both `price_id` and `items` were sent. Two lists of products are two answers about what the payer is buying. |
+    | `duplicate_line_item` | The same price appears twice. Raise its `quantity` instead. |
+    | `mixed_cadence` | Two different billing periods among the recurring lines. "Then X per month" has no honest ending for a link billing monthly and yearly at once. |
+    | `too_many_line_items` | More than 20 lines. |
+    | `invalid_quantity` | A quantity below one, or an adjustable range the quantity does not sit inside. |
+
+    On an invoice the set is different, because an invoice line is a charge
+    that already happened rather than a schedule:
+
+    | `code` | What it means |
+    | --- | --- |
+    | `line_items_do_not_add_up` | The lines do not come to the invoice's `amount`. A document whose lines disagree with its total invites the customer to work out which number is wrong. |
+    | `line_item_undescribed` | A line with no `price_id` and no `description`, which would print a figure with nothing beside it. |
+  </Accordion>
+
   <Accordion title="409 on a usage record">
     A usage record with that `idempotency_key` already exists. That is the
     safeguard working: the original record stands and nothing was billed twice.
