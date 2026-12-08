@@ -167,14 +167,26 @@
                       },
                       "metadata": {
                         "type": "object",
-                        "additionalProperties": true
+                        "additionalProperties": {
+                          "description": "Any JSON value; a string is the usual choice."
+                        },
+                        "example": {
+                          "order_id": "A-1183",
+                          "source": "pricing-page"
+                        }
                       }
                     }
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true,
-                    "description": "Your own key and value pairs."
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "description": "Your own key and value pairs.",
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 },
                 "required": [
@@ -399,8 +411,14 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true,
-                    "description": "Replaces the stored object."
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "description": "Replaces the stored object.",
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 }
               }
@@ -576,7 +594,13 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 },
                 "required": [
@@ -825,7 +849,13 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 }
               }
@@ -976,7 +1006,13 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 },
                 "required": [
@@ -1365,8 +1401,14 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true,
-                    "description": "Your own context, such as the meter name."
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "description": "Your own context, such as the meter name.",
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   }
                 },
                 "required": [
@@ -2206,8 +2248,26 @@
                   },
                   "customer": {
                     "type": "object",
+                    "description": "Whatever you already know about who is paying. `email` and `name` are the two Reclack reads: supplying them stops the hosted page asking for them again, and the receipt goes to that address. Anything else is stored against the session and carried on its events, untouched. None of it is identity, which is the wallet that signs.",
+                    "properties": {
+                      "email": {
+                        "type": "string",
+                        "format": "email",
+                        "description": "Also accepted as `customer_email` or `customerEmail`.",
+                        "example": "ada@example.com"
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Also accepted as `customer_name`, `customerName` or `full_name`.",
+                        "example": "Ada Lovelace"
+                      }
+                    },
                     "additionalProperties": true,
-                    "description": "Email, name, or an existing customer id."
+                    "example": {
+                      "email": "ada@example.com",
+                      "name": "Ada Lovelace",
+                      "your_id": "cus_8812"
+                    }
                   },
                   "fee_payer": {
                     "type": "string",
@@ -2229,8 +2289,14 @@
                   },
                   "metadata": {
                     "type": "object",
-                    "additionalProperties": true,
-                    "description": "Your own keys. Returned on the session, on its events, and on the subscription a recurring checkout creates."
+                    "additionalProperties": {
+                      "description": "Any JSON value; a string is the usual choice."
+                    },
+                    "description": "Your own key/value pairs, stored against the session and carried on its events and onto the subscription a recurring checkout creates. Not returned on the session itself.",
+                    "example": {
+                      "order_id": "A-1183",
+                      "source": "pricing-page"
+                    }
                   },
                   "items": {
                     "type": "array",
