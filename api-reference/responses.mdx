@@ -1,0 +1,75 @@
+---
+title: "Success responses"
+description: "What a successful call returns, and the shape of a paged list."
+---
+
+## A single object
+
+Reads, creates and updates return the object itself.
+
+There is no wrapper around it. The fields you see are the object's own, and
+the status code carries the rest of the meaning: what was done to it.
+
+```json
+{
+  "uid": "prod_4Km1XsQ8Tz",
+  "name": "Pro Plan",
+  "description": "Everything in Starter, plus priority support",
+  "metadata": { "tier": "pro" },
+  "created_at": "2026-12-17T09:14:00Z",
+  "updated_at": "2026-12-17T09:14:00Z"
+}
+```
+
+| Status | When |
+| --- | --- |
+| `200` | A read, or an update that succeeded. |
+| `201` | Something was created. |
+| `204` | A delete that succeeded, with nothing to return. |
+
+## A list
+
+Lists return a paged envelope. The rows are in `data`, and the rest describes
+where you are in the set.
+
+```json
+{
+  "data": [ ... ],
+  "page": 1,
+  "per_page": 15,
+  "total": 248
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `data` | The rows for this page. |
+| `page` | Which page this is, counting from 1. |
+| `per_page` | How many rows were asked for. |
+| `total` | How many rows match, across all pages. |
+
+Ask for a different page with `page` and `per_page`:
+
+```bash
+curl "https://api.reclack.com/v1/transactions?page=2&per_page=50" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+The default page size is 15 and the maximum is 200. See
+[Pagination](/api-reference/pagination).
+
+## Timestamps
+
+Always RFC 3339, always UTC, always ending in `Z`. A field that can be unset,
+such as `completed_at` on an open payment, is `null` rather than absent.
+
+## Amounts
+
+Decimal strings, with the asset named alongside. `"29.00"` with
+`"currency": "USDC"` means 29 USDC, on whichever chain the payment was made.
+
+## Fields you do not recognise
+
+Ignore them. Fields are added to responses without a version bump, and a
+client that rejects unknown fields will break on a release that was meant to
+be additive.

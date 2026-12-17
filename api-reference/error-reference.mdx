@@ -1,0 +1,99 @@
+---
+title: "Error reference"
+description: "Every error type and code the API returns, and what to do about each."
+---
+
+Every failure has the same shape. The status tells you the category, `type`
+tells you it again in the body, and `code` tells you the specific reason.
+
+This page is the catalogue: every `type` and `code` the API returns, and what
+to do about each. For the envelope itself, how to read it and the handling
+procedure around it, see [Errors](/errors).
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "rate_limited",
+    "message": "too many requests"
+  }
+}
+```
+
+## Types
+
+| `type` | Status | Meaning |
+| --- | --- | --- |
+| `invalid_request_error` | `400`, `422`, `429` | Something about the request. Fix it and try again. |
+| `authentication_error` | `401` | The key is missing, malformed or revoked. |
+| `permission_error` | `403` | The key is valid but is not allowed to do this. |
+| `api_error` | `404`, `500` | The thing is not there, or something failed on our side. |
+
+Branch on `type` for how to handle a failure, and on `code` for what to say
+about it.
+
+## Codes
+
+| `code` | Status | What it means |
+| --- | --- | --- |
+| `unauthenticated` | `401` | No key, or a key we do not recognise. |
+| `forbidden` | `403` | The key lacks the permission this route needs. |
+| `not_found` | `404` | No such object, or not one you can see. |
+| `rate_limited` | `429` | Too many requests. Back off and retry. |
+| `server_error` | `500` | A fault on our side. Retry; if it persists, write to us. |
+
+A validation failure returns `400` or `422` with a message naming the field.
+
+## What to retry
+
+**Retry** `429` and `500`, with backoff. Both are transient, and neither
+means your request was wrong.
+
+**Do not retry** `400`, `401`, `403` or `404`. The same request will fail the
+same way. Fix the request, the key or the id.
+
+```js
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+
+if (RETRYABLE.has(res.status)) {
+  await sleep(backoff(attempt));
+  return retry();
+}
+```
+
+<Warning>
+If you retry a write, send an `Idempotency-Key`. A request that timed out may
+have succeeded before the connection dropped, and retrying without a key can
+create the thing twice. See [Idempotency](/idempotency).
+</Warning>
+
+## not_found means several things
+
+A `404` is returned when the object does not exist, and also when it exists
+but is not yours to see. The two answer identically on purpose: telling them
+apart would let anyone probe for which ids are real.
+
+On a platform, a `404` naming a merchant almost always means the wrong
+environment or the wrong platform's key rather than a deleted merchant. See
+[Acting for a merchant](/platforms/acting).
+
+## 500s
+
+The detail is recorded, never returned. A `500` is by definition something
+you cannot act on, and the text at that point is whatever the failing layer
+happened to say, which would describe our internals to anyone who can provoke
+an error.
+
+Quote the request id from the response headers when you write to us and we
+can find the exact call.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Errors" href="/errors">
+    The narrative version, with worked handling.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    Making a retried write safe.
+  </Card>
+</CardGroup>

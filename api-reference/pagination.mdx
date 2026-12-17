@@ -1,0 +1,103 @@
+---
+title: "Pagination"
+description: "How list endpoints page, what a page carries, and how to read a whole set."
+---
+
+Every list endpoint pages. The envelope is the same on all of them.
+
+Paging is offset-based: you ask for a page number and a size, and you get
+that slice plus a count of how many rows match in total. That is simple to
+reason about, and it has one consequence worth knowing before you build a job
+around it, covered under [reading a moving set](#reading-a-moving-set).
+
+## The envelope
+
+```json
+{
+  "data": [ ... ],
+  "page": 1,
+  "per_page": 15,
+  "total": 248
+}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `data` | array | The rows on this page. |
+| `page` | integer | Which page this is, counting from 1. |
+| `per_page` | integer | How many rows were returned. |
+| `total` | integer | How many rows match, across every page. |
+
+## Parameters
+
+| Parameter | Default | Notes |
+| --- | --- | --- |
+| `page` | `1` | Counts from 1, not 0. |
+| `per_page` | `15` | Maximum 200. |
+
+```bash
+curl "https://api.reclack.com/v1/transactions?page=2&per_page=50" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+<Note>
+`per_page` is clamped rather than refused. Asking for 500 returns 200 rows
+and a `200`, not an error, so check what came back rather than assuming you
+got what you asked for.
+</Note>
+
+## Reading a whole set
+
+Page until a page comes back short.
+
+```js
+async function all(path) {
+  const rows = [];
+  for (let page = 1; ; page += 1) {
+    const res = await get(`${path}?page=${page}&per_page=100`);
+    rows.push(...res.data);
+    if (res.data.length < 100) return rows;
+  }
+}
+```
+
+Stop on a short page rather than on `rows.length >= total`. `total` is
+computed per request, and on a busy account it changes between pages.
+
+## Reading a moving set
+
+Rows arrive while you are reading. A payment created between page one and
+page two shifts everything down by one, and the row that was at the top of
+page two moves to the bottom of page one, where you have already been.
+
+For anything where missing a row matters, filter to a closed window rather
+than paging the open end of the set:
+
+```bash
+curl "https://api.reclack.com/v1/transactions?created_before=2026-12-01T00:00:00Z" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+<Warning>
+Do not page a live list to drive a job that must see everything. Page a
+window that has stopped changing, or reconcile afterwards against `total`.
+</Warning>
+
+## Picking a page size
+
+Larger is not faster. A page of 200 is a slower query and a bigger response
+than a page of 50, and the total time to read a set is much the same.
+
+Use 15 to 50 for anything a person is waiting on, and 100 for a background
+job.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Success responses" href="/api-reference/responses">
+    The envelope, and the status codes around it.
+  </Card>
+  <Card title="Rate limits" href="/developers/rate-limits">
+    How often you may call while reading a large set.
+  </Card>
+</CardGroup>

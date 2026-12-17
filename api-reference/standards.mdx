@@ -1,0 +1,93 @@
+---
+title: "API standards"
+description: "The base URL, how a request is authenticated, and what every response looks like."
+---
+
+Every endpoint in this reference follows the same conventions. They are
+collected here so no individual endpoint page has to repeat them.
+
+If you read one page before writing code, read this one. Most of what trips
+an integration up early is here: the header a key goes in, the fact that
+amounts are strings, and the single host that serves both environments.
+
+## Base URL
+
+```
+https://api.reclack.com
+```
+
+One host serves both environments. Which one you are talking to is decided by
+the API key you present, not by the URL, so moving from sandbox to live is a
+key swap and nothing else.
+
+## Authentication
+
+Send your key in the `Api-Key` header on every request.
+
+```bash
+curl "https://api.reclack.com/v1/customers" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+`X-API-Key` is accepted as an alias. A secret key belongs on a server; a
+publishable one is the only kind that may appear in a browser. See
+[Authentication](/authentication).
+
+## Requests
+
+Send JSON, and say so:
+
+```
+Content-Type: application/json
+```
+
+Amounts are **decimal strings**, never numbers. `"29.00"`, not `29.00`.
+Floating point cannot represent money exactly, and a value that has been
+through a float is a value that may be off by a fraction of a cent.
+
+## Headers we read
+
+| Header | Purpose |
+| --- | --- |
+| `Api-Key` | Your key. Required on everything but the payer-facing routes. |
+| `Idempotency-Key` | Makes a repeated write safe. See [Idempotency](/idempotency). |
+| `Reclack-Merchant` | On a platform key, the merchant you are acting for. |
+| `Reclack-Platform` | On a session, the platform you are acting for. |
+
+## Responses
+
+A successful response is the object itself, or a paged envelope for a list.
+`200` for a read or an update, `201` for something created.
+
+A failure is an error object, and always has the same shape:
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "not_found",
+    "message": "Product not found"
+  }
+}
+```
+
+`type` is the category and is always present. `code` is the specific reason
+and is present when there is one. `message` is a sentence, meant for a log or
+a developer, not for a payer.
+
+See [Success responses](/api-reference/responses) and
+[Error reference](/api-reference/error-reference).
+
+## Ids
+
+Every object has a `uid`, and that is the id every response uses and the one
+you store. Internal numeric ids are never exposed.
+
+Payments additionally carry a `reference`, which is the public id that appears
+on chain and in support conversations.
+
+## Versioning
+
+The API is versioned in the path, currently `/v1`. Additive changes, such as a
+new field on a response, happen without a version bump, so parse responses
+permissively and ignore what you do not recognise.
