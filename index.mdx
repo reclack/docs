@@ -1,81 +1,293 @@
 ---
-title: "Reclack API"
-description: "Recurring and one-time stablecoin payments, taken straight from your customers' wallets."
+title: "Reclack documentation"
+description: "Guides, references and working code for every Reclack flow, all testable in the sandbox."
+sidebarTitle: "Overview"
+mode: "custom"
 ---
 
-Reclack is billing infrastructure for stablecoin payments. Your customer signs
-one bounded approval in the wallet they already use, and Reclack opens each
-billing period, submits the collection onchain, follows the transaction to a
-confirmed state, and tells your application what happened.
+<div className="rk-home">
 
-<Frame caption="Money moves from your customer's wallet to an address you control">
-  <img className="block dark:hidden" src="/images/money-path.svg" alt="A customer wallet on the left, Reclack in the middle opening periods and submitting collections, and your own settlement address on the right." />
-  <img className="hidden dark:block" src="/images/money-path-dark.svg" alt="A customer wallet on the left, Reclack in the middle opening periods and submitting collections, and your own settlement address on the right." />
-</Frame>
+<div className="rk-hero">
+  <div>
+    <p className="rk-hero-eyebrow">Reclack documentation</p>
+    <h1>
+      Billing built for
+      <span className="rk-mono">stablecoin payments.</span>
+    </h1>
+    <p>
+      Guides, references and working code for every Reclack flow, all testable
+      in the sandbox before a single real payment moves.
+    </p>
+    <div className="rk-hero-actions">
+      <a href="/quickstart">Get started</a>
+      <a href="/guides/objects">How Reclack works</a>
+    </div>
+  </div>
 
-You can use as much or as little of it as you need. Some teams only create
-checkout sessions. Others run their whole catalog, subscriptions, invoices and
-metered usage through the API.
+  <div className="rk-hero-stack">
+    <img className="block dark:hidden" src="/images/hero-checkout.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+    <img className="hidden dark:block" src="/images/hero-checkout-dark.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+  </div>
+</div>
 
-<CardGroup cols={2}>
-  <Card title="Take your first payment" img="/images/cards/first-payment.svg" href="/quickstart">
-    A sandbox payment, end to end, in about ten minutes.
+<div className="rk-links">
+  <div>
+    <h3>Payments</h3>
+    <ul>
+      <li><a href="/guides/checkout">Take a payment</a></li>
+      <li><a href="/guides/embedding">Embed the checkout</a></li>
+      <li><a href="/guides/payment-links">Share a payment link</a></li>
+      <li><a href="/guides/sell-anywhere">Sell where you already sell</a></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Billing</h3>
+    <ul>
+      <li><a href="/guides/subscriptions">Sell a subscription</a></li>
+      <li><a href="/guides/usage-billing">Bill on usage</a></li>
+      <li><a href="/guides/customer-portal">Set up the portal</a></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Platforms</h3>
+    <ul>
+      <li><a href="/platforms/overview">Build on Reclack</a></li>
+      <li><a href="/guides/settlement">Route settlement</a></li>
+      <li><a href="/authentication">Scope your API keys</a></li>
+    </ul>
+  </div>
+  <div>
+    <h3>Developers</h3>
+    <ul>
+      <li><a href="/environments">Work in the sandbox</a></li>
+      <li><a href="/webhooks/verifying">Verify a webhook</a></li>
+      <li><a href="/errors">Handle an error</a></li>
+    </ul>
+  </div>
+</div>
+
+## Build with Reclack
+
+<Tabs>
+  <Tab title="Take a payment">
+    <div className="rk-example">
+      <div>
+        <h3>Hosted checkout, confirmed by a webhook</h3>
+        <p>
+          Create a checkout session for a price in your catalog, send the
+          customer to the hosted page, and fulfil the order when
+          <code>checkout.completed</code> arrives.
+        </p>
+        <p>
+          <a href="/guides/checkout">Take a payment with Checkout</a>
+        </p>
+      </div>
+      <div>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/checkouts" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{ "price_id": "price_7Fh2PqX9Lm", "quantity": 1 }],
+    "customer": { "email": "dana@acme.dev", "name": "Dana Okafor" },
+    "success_url": "https://acme.dev/thanks",
+    "cancel_url": "https://acme.dev/cart"
+  }'
+```
+
+      </div>
+    </div>
+
+  </Tab>
+  <Tab title="Sell a subscription">
+    <div className="rk-example">
+      <div>
+        <h3>One approval, every period after it</h3>
+        <p>
+          A recurring price starts a subscription. The customer signs one
+          bounded approval, and Reclack opens each period and collects
+          against it.
+        </p>
+        <p>
+          <a href="/guides/subscriptions">Sell a subscription</a>
+        </p>
+      </div>
+      <div>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/prices" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "product_id": "prod_4Km1XsQ8Tz",
+    "amount": "29.00",
+    "cadence": "monthly",
+    "networks": ["base"]
+  }'
+```
+
+      </div>
+    </div>
+
+  </Tab>
+  <Tab title="Bill a platform merchant">
+    <div className="rk-example">
+      <div>
+        <h3>A merchant of your own, billing under your brand</h3>
+        <p>
+          Create the merchant, issue a scoped key for it, and point its
+          settlement at the merchant's own address. Every object you create
+          afterwards belongs to them.
+        </p>
+        <p>
+          <a href="/platforms/overview">Build on Reclack</a>
+        </p>
+      </div>
+      <div>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/platform/merchants" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ojà Supply",
+    "email": "billing@oja.example",
+    "external_id": "seller_4821"
+  }'
+```
+
+      </div>
+    </div>
+
+  </Tab>
+  <Tab title="Verify a webhook">
+    <div className="rk-example">
+      <div>
+        <h3>Signed events, checked before you act on them</h3>
+        <p>
+          Every delivery is signed with your endpoint's secret. Verify the
+          signature against the raw body, then act on the event.
+        </p>
+        <p>
+          <a href="/webhooks/verifying">Verify a webhook</a>
+        </p>
+      </div>
+      <div>
+
+```js Node.js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function verify(rawBody, header, secret) {
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const sent = Buffer.from(header, "utf8");
+  const ours = Buffer.from(expected, "utf8");
+  return sent.length === ours.length && timingSafeEqual(sent, ours);
+}
+```
+
+      </div>
+    </div>
+
+  </Tab>
+</Tabs>
+
+## Browse by product
+
+<div className="rk-products">
+  <div>
+    <h3>Payments</h3>
+    <div className="rk-product">
+      <a href="/guides/checkout">Checkout</a>
+      <p>A hosted page for one-time and recurring payments.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/embedding">Embedded checkout</a>
+      <p>The same page inside your own, with a framing allowlist.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/payment-links">Payment links</a>
+      <p>A fixed price, or an amount the payer names.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/appearance">Appearance</a>
+      <p>Your logo, colours and wording on the hosted page.</p>
+    </div>
+  </div>
+  <div>
+    <h3>Billing</h3>
+    <div className="rk-product">
+      <a href="/guides/products-and-prices">Products and prices</a>
+      <p>What you sell, and what it costs on which chains.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/subscriptions">Subscriptions</a>
+      <p>Recurring collection, retries and recovery.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/invoices">Invoices</a>
+      <p>Line items, a PDF, reminders and a pay link.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/usage-billing">Usage billing</a>
+      <p>Metered plans billed in arrears on what you record.</p>
+    </div>
+  </div>
+  <div>
+    <h3>Money</h3>
+    <div className="rk-product">
+      <a href="/guides/settlement">Settlement</a>
+      <p>The addresses payments land at, one per chain.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/networks">Networks and assets</a>
+      <p>The chains you can take payment on, and in what.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/webhooks/overview">Webhooks</a>
+      <p>Signed events for every state change, with retries.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/webhooks/events">Event types</a>
+      <p>Every event we send, and the payload it carries.</p>
+    </div>
+  </div>
+  <div>
+    <h3>Platforms</h3>
+    <div className="rk-product">
+      <a href="/platforms/overview">Building on Reclack</a>
+      <p>Run billing for the merchants on your own product.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/customers">Customers</a>
+      <p>Who is paying, and the id you know them by.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/guides/customer-portal">Customer portal</a>
+      <p>A hosted page where they manage their own billing.</p>
+    </div>
+    <div className="rk-product">
+      <a href="/authentication">API keys</a>
+      <p>Scopes, environments and the headers we accept.</p>
+    </div>
+  </div>
+</div>
+
+## Developers and help
+
+<CardGroup cols={4}>
+  <Card title="API reference" href="/api-reference/introduction">
+    Every endpoint, object and error.
   </Card>
-  <Card title="How the objects fit" img="/images/cards/objects.svg" href="/guides/objects">
-    Products, prices, customers, checkouts, subscriptions and invoices.
+  <Card title="SDKs" href="/sdks/overview">
+    The checkout widget and WalletKit, for the browser.
   </Card>
-  <Card title="Authentication" img="/images/cards/authentication.svg" href="/authentication">
-    API keys, environments and the headers we accept.
+  <Card title="Playground" href="https://playground.reclack.com">
+    Call the sandbox API without writing anything.
   </Card>
-  <Card title="Webhooks" img="/images/cards/webhooks.svg" href="/webhooks/overview">
-    Signed events, retries, and how to verify them.
+  <Card title="Support" href="mailto:hello@reclack.com">
+    Send the request id and we will find the call.
   </Card>
 </CardGroup>
 
-## What Reclack does
-
-| Capability | What it gives you |
-| --- | --- |
-| Subscriptions | Recurring collection from one bounded wallet approval, with retries and reconciliation. |
-| Hosted checkout | A payment page that lists the wallets a browser exposes and explains the approval in words. |
-| Embedded checkout | The same page inside your own, in an iframe, with an allowlist of the sites that may frame it. |
-| Payment links | A shareable page selling a fixed price or an amount the payer names. |
-| Invoices | Line items, a PDF, reminders, and a pay link that does not expire. |
-| Usage billing | Metered plans billed in arrears on usage you record. |
-| Customer portal | Your customers sign in with the wallet they paid from and handle their own billing. |
-| Webhooks | Signed events for every state change, with retries and replay. |
-
-Everything above is plain HTTP and JSON. For the browser we publish two
-packages, the [checkout widget](/sdks/checkout-widget) and
-[WalletKit](/sdks/walletkit). Neither is required: see [SDKs and
-libraries](/sdks/overview).
-
-## What Reclack does not do
-
-Being clear about this early saves you an afternoon later.
-
-<Warning>
-Reclack is non-custodial. Payments move from your customer's wallet to a
-settlement address you control. We never hold your funds, and we never ask a
-merchant or a payer for a seed phrase or a private key.
-</Warning>
-
-A confirmed blockchain transaction is final. There is no chargeback mechanism
-and we cannot reverse a settled payment. If you agree to refund a customer, you
-send the funds back from an address you control.
-
-## Base URL
-
-```
-https://api.reclack.com
-```
-
-Every endpoint in these docs is relative to that host. The same host serves
-sandbox and live traffic. Which one you are talking to is decided by the API
-key you present, not by the URL.
-
-## Getting help
-
-Write to [hello@reclack.com](mailto:hello@reclack.com) with the request id
-from the response headers, or the `reference` of the object you were working
-on. That is usually enough for us to find the exact call in the request logs.
+</div>
