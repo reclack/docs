@@ -1,0 +1,120 @@
+---
+title: "Acting for a merchant"
+description: "One header turns a platform call into a merchant call, and it is the whole tenant boundary."
+---
+
+Your platform key can act as any merchant you provisioned. Which one it is
+acting as, on any given request, is decided by a single header.
+
+That header is the whole tenant boundary. Everything that keeps one
+merchant's data away from another's hangs off it, which makes it worth
+understanding properly rather than copying once and forgetting.
+
+```bash
+Api-Key: $RECLACK_PLATFORM_KEY
+Reclack-Merchant: mch_4Km1XsQ8Tz
+```
+
+With the header, every endpoint in these docs operates on that merchant's
+data. Without it, you are the platform. There is no third state, and no way to
+address two merchants in one call.
+
+## What the header changes
+
+| With the header | Without it |
+| --- | --- |
+| `POST /v1/products` creates their product | not available |
+| `GET /v1/transactions` lists their payments | not available |
+| `POST /v1/checkouts` is paid to their settlement address | not available |
+| `GET /v1/merchants/:id` reads their record | lists your merchants |
+| `POST /v1/merchants` | provisions a new merchant |
+| `GET /v1/platform/*` | your platform's own team, keys and settlement |
+
+The value is the merchant's `uid`, the same string every response calls a
+merchant's id. Not the slug, and not your own identifier for them.
+
+## The boundary
+
+Three things are checked on every request that carries the header, before
+anything else happens:
+
+<Steps>
+  <Step title="The key resolves to a platform, and that platform is active">
+    Suspending a platform stops its keys immediately. Standing is checked per
+    request rather than at the moment a key is issued, so there is no window
+    where a suspended platform's existing keys still work.
+  </Step>
+  <Step title="The merchant belongs to that platform">
+    A merchant provisioned by somebody else is not yours to act for, whatever
+    uid you present.
+  </Step>
+  <Step title="The environments match">
+    A sandbox key may only name a sandbox merchant, and a live key may only
+    name a live one.
+  </Step>
+</Steps>
+
+<Warning>
+**All three failures answer identically.** A merchant that does not exist, a
+merchant belonging to another platform, and a live merchant named by a sandbox
+key all return the same not-found. This is deliberate: anything else would
+turn the header into a way to discover which merchants other platforms hold.
+
+When you get an unexpected not-found, the question to ask is not "was this
+deleted" but "am I using the right key, for the right environment".
+</Warning>
+
+## What is isolated
+
+Everything that belongs to a merchant. Products, prices, customers,
+checkouts, subscriptions, invoices, transactions, settlement accounts,
+webhook endpoints and request logs are all scoped to the merchant in the
+header. There is no query that returns two merchants' objects together.
+
+That includes you. Your platform's own records are not visible from inside a
+merchant's scope, and a merchant's records are not mixed into your
+platform-level reads.
+
+## Patterns that work
+
+**Set the header once, in your client.** Build a small wrapper that takes the
+merchant uid and returns something with the header already attached. The bugs
+in this integration are almost always a call that forgot it, or a call that
+carried the previous merchant's.
+
+```js
+function forMerchant(uid) {
+  return (path, init = {}) =>
+    fetch(`https://api.reclack.com${path}`, {
+      ...init,
+      headers: {
+        "Api-Key": process.env.RECLACK_PLATFORM_KEY,
+        "Reclack-Merchant": uid,
+        "Content-Type": "application/json",
+        ...init.headers,
+      },
+    });
+}
+
+const reclack = forMerchant(user.reclackMerchantId);
+await reclack("/v1/products", { method: "POST", body: JSON.stringify({ name: "Growth plan" }) });
+```
+
+**Never derive the uid from request input.** Read it from your own database,
+against the authenticated user. A uid taken from a query string is an
+authorization bug waiting for somebody to notice the shape of it.
+
+**Log the merchant on every outbound call.** When something is wrong in
+production, the first question is which merchant it happened to, and an
+integration that does not log it cannot answer.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Keys and access" href="/platforms/keys">
+    Secret and publishable keys, and narrowing them.
+  </Card>
+  <Card title="Events" href="/platforms/events">
+    Hearing about every merchant on one endpoint.
+  </Card>
+</CardGroup>

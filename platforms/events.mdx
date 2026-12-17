@@ -1,0 +1,69 @@
+---
+title: "Events"
+description: "One endpoint for every merchant you hold, and how to tell whose event you are looking at."
+---
+
+Webhooks work the same way they do for a single merchant. The difference is
+where you register the endpoint, which decides what you receive.
+
+## One endpoint for the platform
+
+Register without a merchant header and you receive events for your platform,
+including those raised for the merchants you provisioned. This is what almost
+every platform wants: one handler, one secret, one place to look when
+something is wrong.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/webhook-endpoints" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://yourplatform.example/hooks/reclack",
+    "events": ["payment.completed", "subscription.cancelled", "invoice.paid"]
+  }'
+```
+
+## An endpoint for one merchant
+
+Register with the merchant header and the endpoint belongs to that merchant.
+Use this when a merchant wants their own events delivered to a system of
+theirs, which on most platforms is a feature you expose rather than the
+default.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/webhook-endpoints" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Reclack-Merchant: mch_4Km1XsQ8Tz" \
+  -H "Content-Type: application/json" \
+  -d '{ "url": "https://oja.example/hooks", "events": ["payment.completed"] }'
+```
+
+## Handling a delivery
+
+<Steps>
+  <Step title="Verify the signature against the raw body">
+    Before parsing, before anything. The method is the same one every Reclack
+    endpoint uses: see [Verifying webhooks](/webhooks/verifying).
+  </Step>
+  <Step title="Resolve the merchant">
+    Map it back to your own account record. If it does not resolve, log and
+    alert rather than retrying: it usually means an environment mix-up.
+  </Step>
+  <Step title="Act idempotently">
+    Deliveries retry. Key your handler on the event id so a repeat is a no-op.
+    See [Idempotency](/idempotency).
+  </Step>
+  <Step title="Answer quickly">
+    Acknowledge and do the work out of band. A slow handler becomes a retrying
+    handler, and the retries pile up across every merchant at once.
+  </Step>
+</Steps>
+
+<Warning>
+A platform endpoint receives the traffic of every merchant you hold. What is a
+trickle for one merchant is a flood for a thousand. Size the handler for the
+whole platform, and make sure a single merchant's burst cannot starve the
+rest.
+</Warning>
+
+See [Event types](/webhooks/events) for everything we send.

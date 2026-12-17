@@ -1,0 +1,221 @@
+---
+title: "Reclack for Platforms"
+description: "Run billing for the merchants on your own product, under your own brand, with one key and one integration."
+sidebarTitle: "Overview"
+---
+
+A platform is a company whose customers are themselves merchants: a wallet, a
+payments business, a marketplace, a storefront builder, a community tool. Your
+users want to charge their own customers, and they would rather do it inside
+your product than sign up somewhere else.
+
+Reclack for Platforms gives you one credential that can act for every merchant
+you provision. You build the integration once. Each merchant gets a real
+workspace behind it, with their own products, prices, customers and settlement
+address, and none of them have to know Reclack exists.
+
+<Note>
+This page is about running billing **for** other merchants. If you are a
+merchant wanting to take payments on a storefront or community you already
+run, read [Sell anywhere](/guides/sell-anywhere) instead.
+</Note>
+
+## How it fits together
+
+<Frame caption="One platform key, a workspace for each merchant, settlement to whichever address is set">
+  <img className="block dark:hidden" src="/images/platform-model.svg" alt="A customer pays a merchant's checkout. The platform provisions the merchant and holds the key. Settlement goes to the merchant's own address where one is set, and to the platform's address otherwise." />
+  <img className="hidden dark:block" src="/images/platform-model-dark.svg" alt="A customer pays a merchant's checkout. The platform provisions the merchant and holds the key. Settlement goes to the merchant's own address where one is set, and to the platform's address otherwise." />
+</Frame>
+
+Three things are worth holding on to before you write any code.
+
+**Your key is the only credential you need.** You never ask a merchant to
+create a Reclack account, and you never store a key per merchant. One platform
+key, plus a header naming who you are acting for.
+
+**Each merchant is a real workspace.** Their products, prices, customers,
+subscriptions and invoices are theirs. Nothing is shared between two merchants
+on your platform, and nothing of yours leaks into theirs.
+
+**Money never touches you unless you want it to.** Settlement goes straight
+from the payer's wallet to an address. Which address is the one decision you
+and your merchant make together, and it is covered under
+[Settlement](#where-the-money-lands).
+
+## Before you start
+
+You need a platform in your Reclack account and a platform key. Both are in
+the dashboard under **Platform**. A key looks the same as a merchant key and
+goes in the same header.
+
+```bash
+export RECLACK_PLATFORM_KEY="rk_live_..."
+```
+
+<Tip>
+Start in sandbox. A sandbox platform key provisions sandbox merchants and
+cannot name a live one, so there is no way to practise against real money by
+accident. See [Environments](/environments).
+</Tip>
+
+## Provision a merchant
+
+When somebody signs up on your product and turns billing on, create their
+workspace. This is a normal `POST /v1/merchants`, authenticated with your
+platform key and no merchant header: there is no merchant yet to name.
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/merchants" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ojà Supply",
+    "contact_email": "billing@oja.example",
+    "support_email": "help@oja.example"
+  }'
+```
+
+```js Node.js
+const merchant = await fetch("https://api.reclack.com/v1/merchants", {
+  method: "POST",
+  headers: {
+    "Api-Key": process.env.RECLACK_PLATFORM_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    name: "Ojà Supply",
+    contact_email: "billing@oja.example",
+  }),
+}).then((r) => r.json());
+```
+
+```python Python
+import os, requests
+
+merchant = requests.post(
+    "https://api.reclack.com/v1/merchants",
+    headers={"Api-Key": os.environ["RECLACK_PLATFORM_KEY"]},
+    json={"name": "Ojà Supply", "contact_email": "billing@oja.example"},
+).json()
+```
+
+</CodeGroup>
+
+The response carries the merchant's `uid`. **Store it against your own user or
+account record.** It is the only thing you need to act for them from now on.
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `name` | Yes | What the merchant is called. Shown to their payers. |
+| `slug` | No | Their portal subdomain. Generated from the name if you leave it out. |
+| `description` | No | A line about what they sell. |
+| `contact_email` | No | Where Reclack writes about their account. |
+| `support_email` | No | Where their own customers are told to write. |
+
+The merchant's environment follows your key. A sandbox key makes sandbox
+merchants; there is no way to ask for the other one.
+
+## Act for a merchant
+
+Every other endpoint in these docs works for a merchant you provisioned. Send
+your platform key as usual, and add one header naming who you are acting for.
+
+```bash
+Api-Key: $RECLACK_PLATFORM_KEY
+Reclack-Merchant: mch_4Km1XsQ8Tz
+```
+
+That is the whole mechanism. With that header set, `POST /v1/products` creates
+the merchant's product, `GET /v1/transactions` lists the merchant's payments,
+and a checkout session is paid to the merchant's settlement address.
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/products" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Reclack-Merchant: mch_4Km1XsQ8Tz" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Growth plan" }'
+```
+
+```js Node.js
+const headers = {
+  "Api-Key": process.env.RECLACK_PLATFORM_KEY,
+  "Reclack-Merchant": merchant.uid,
+  "Content-Type": "application/json",
+};
+
+const product = await fetch("https://api.reclack.com/v1/products", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ name: "Growth plan" }),
+}).then((r) => r.json());
+```
+
+```python Python
+headers = {
+    "Api-Key": os.environ["RECLACK_PLATFORM_KEY"],
+    "Reclack-Merchant": merchant["uid"],
+}
+
+product = requests.post(
+    "https://api.reclack.com/v1/products",
+    headers=headers,
+    json={"name": "Growth plan"},
+).json()
+```
+
+</CodeGroup>
+
+<Warning>
+Naming a merchant that is not yours answers exactly the same as naming one
+that does not exist. This is deliberate: otherwise the header would be a way
+to find out which merchants other platforms hold. If you get a not-found on a
+uid you believe in, check you are using the key for the right platform and the
+right environment.
+</Warning>
+
+### Without the header
+
+Leave `Reclack-Merchant` off and you are acting as the platform itself:
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /v1/platform` | Your own platform record. |
+| `POST /v1/merchants` | Provision a merchant. |
+| `GET /v1/merchants` | List the merchants you provisioned, paged. |
+| `GET /v1/platform/keys` | The keys you have issued, and revoke them. |
+| `GET /v1/platform/settlement` | Your platform's own settlement addresses. |
+| `GET /v1/platform/members` | Your team, and which merchants each can see. |
+
+## The rest of the section
+
+<CardGroup cols={2}>
+  <Card title="Merchants" href="/platforms/merchants">
+    Provision them, list them, and change what they look like to a payer.
+  </Card>
+  <Card title="Acting for a merchant" href="/platforms/acting">
+    The header, what it scopes, and what one merchant can never see of another.
+  </Card>
+  <Card title="Settlement" href="/platforms/settlement">
+    Which address a payment reaches, resolved per chain.
+  </Card>
+  <Card title="Keys and access" href="/platforms/keys">
+    Secret keys, publishable keys, allowlists and revocation.
+  </Card>
+  <Card title="Your team" href="/platforms/team">
+    Members, roles, and limiting a person to some merchants.
+  </Card>
+  <Card title="Events" href="/platforms/events">
+    One endpoint for every merchant you hold.
+  </Card>
+  <Card title="Going live" href="/platforms/going-live">
+    The checklist, and the things that bite in production.
+  </Card>
+  <Card title="Questions" href="/platforms/faq">
+    Custody, fees, isolation, and what happens if you stop.
+  </Card>
+</CardGroup>

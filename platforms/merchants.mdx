@@ -1,0 +1,142 @@
+---
+title: "Merchants"
+description: "Provision a workspace for each of your users, list them, and control what their payers see."
+---
+
+A merchant is a workspace you create and run on somebody's behalf. It holds
+their products, prices, customers, subscriptions, invoices and transactions,
+and it is the unit everything else on your platform is scoped to.
+
+## Provisioning
+
+`POST /v1/merchants` with your platform key and **no merchant header**. There
+is no merchant yet to name, so the absence of the header is what tells Reclack
+this is a platform-level call.
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.reclack.com/v1/merchants" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Ojà Supply",
+    "slug": "oja-supply",
+    "description": "Wholesale textiles",
+    "contact_email": "billing@oja.example",
+    "support_email": "help@oja.example"
+  }'
+```
+
+```js Node.js
+const merchant = await fetch("https://api.reclack.com/v1/merchants", {
+  method: "POST",
+  headers: {
+    "Api-Key": process.env.RECLACK_PLATFORM_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    name: "Ojà Supply",
+    contact_email: "billing@oja.example",
+  }),
+}).then((r) => r.json());
+
+await db.users.update(userId, { reclackMerchantId: merchant.uid });
+```
+
+```python Python
+import os, requests
+
+merchant = requests.post(
+    "https://api.reclack.com/v1/merchants",
+    headers={"Api-Key": os.environ["RECLACK_PLATFORM_KEY"]},
+    json={"name": "Ojà Supply", "contact_email": "billing@oja.example"},
+).json()
+```
+
+</CodeGroup>
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `name` | Yes | What the merchant is called. Their payers see it. |
+| `slug` | No | Their portal subdomain. Derived from the name if omitted. |
+| `description` | No | A line about what they sell. |
+| `contact_email` | No | Where Reclack writes about the account. |
+| `support_email` | No | Where their own customers are told to write. |
+
+<Warning>
+**Store the `uid` returned here.** Put it on your own user or account record
+in the same transaction that created the merchant. It is the only handle you
+have for every subsequent call, and there is no way to look one up by your own
+identifiers after the fact.
+</Warning>
+
+### Environment
+
+The merchant's environment follows the key that created it. A sandbox platform
+key makes sandbox merchants; a live one makes live merchants. You cannot ask
+for the other, and a sandbox key cannot name a live merchant in a header.
+
+This means **a merchant provisioned in sandbox is not the same merchant in
+live.** When you go to production you provision again, with the live key, and
+store a second uid. Most platforms keep both on the user record.
+
+## Listing
+
+`GET /v1/merchants` with no merchant header returns the merchants you
+provisioned, paged.
+
+```bash
+curl "https://api.reclack.com/v1/merchants?limit=50" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY"
+```
+
+Use this for reconciliation and for an internal admin view. Do not use it to
+find a merchant at request time: that is what the uid on your own record is
+for.
+
+## Reading and updating one
+
+With the merchant header set, the ordinary merchant endpoints apply:
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/merchants/:id` | The merchant record. |
+| `PATCH /v1/merchants/:id` | Name, description, emails. |
+| `GET` / `PATCH /v1/merchants/:id/branding` | Logo and colours on the hosted pages. |
+| `GET` / `PATCH /v1/merchants/:id/preferences` | Account-level behaviour. |
+| `GET` / `PATCH /v1/merchants/:id/portal` | The customer portal, and its slug. |
+| `GET /v1/merchants/:id/slug-available` | Whether a portal slug is free. |
+
+### Branding
+
+This is the part that makes the merchant's payers see the merchant rather than
+you. Set it at provisioning time if you already hold their logo, and the first
+checkout they open is already theirs.
+
+```bash
+curl -X PATCH "https://api.reclack.com/v1/merchants/mch_4Km1XsQ8Tz/branding" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Reclack-Merchant: mch_4Km1XsQ8Tz" \
+  -H "Content-Type: application/json" \
+  -d '{ "logo_url": "https://oja.example/logo.png", "accent": "#1f6f4a" }'
+```
+
+See [Appearance](/guides/appearance) for everything the hosted page reads.
+
+<Tip>
+The slug check is throttled far more loosely than the other writes, because a
+sign-up form calls it on every pause in typing. Everything else here is
+throttled at 20 a minute, so batch provisioning should be paced.
+</Tip>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Acting for a merchant" href="/platforms/acting">
+    The header, and what it scopes.
+  </Card>
+  <Card title="Settlement" href="/platforms/settlement">
+    Where their payments land.
+  </Card>
+</CardGroup>

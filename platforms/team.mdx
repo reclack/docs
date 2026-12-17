@@ -1,0 +1,85 @@
+---
+title: "Your team"
+description: "Who on your side can act, what they may do, and which merchants they can reach."
+---
+
+Your platform has its own team, separate from any merchant's. A member is an
+account with a role at the platform level, and optionally a narrower grant per
+merchant.
+
+Two layers, and they do different jobs. The **role** says what a person may
+do. The **grant** says which merchants they may do it to. Most platforms get
+real value from the second one: support staff rarely need to reach every
+merchant you hold.
+
+## Members
+
+```bash
+curl -X POST "https://api.reclack.com/v1/platform/members" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "ada@yourplatform.example" }'
+```
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/platform/members` | Your team. |
+| `POST /v1/platform/members` | Add somebody by email. |
+| `PATCH /v1/platform/members/:accountId` | Change their platform role. |
+| `DELETE /v1/platform/members/:accountId` | Remove them. |
+
+Setting a role takes the role's own id:
+
+```bash
+curl -X PATCH "https://api.reclack.com/v1/platform/members/acct_7Fh2PqX9Lm" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "role_id": "role_4Km1XsQ8Tz" }'
+```
+
+## Roles
+
+Roles are yours to define. They say what a person may do at the platform
+level, and they can also be applied inside a single merchant.
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/platform/roles` | The roles you have defined. |
+| `POST /v1/platform/roles` | Create one. |
+| `PATCH /v1/platform/roles/:roleId` | Change its permissions. |
+| `DELETE /v1/platform/roles/:roleId` | Remove it. |
+
+## Which merchants a person can reach
+
+This is the control most platforms actually want. Support staff should see the
+merchants they are handling, not all of them.
+
+```bash
+curl -X PUT "https://api.reclack.com/v1/platform/members/acct_7Fh2PqX9Lm/merchants" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "scope": "selected",
+    "merchants": [
+      { "merchant_id": "mch_4Km1XsQ8Tz", "role_id": "role_9Zx3VnB2Qa" },
+      { "merchant_id": "mch_8Jt5WpR1Nc" }
+    ]
+  }'
+```
+
+`scope` is `all` or `selected`.
+
+- **`all`** reaches every merchant you hold, now and in future.
+- **`selected`** reaches exactly the listed ones. A `role_id` on a grant
+  narrows what they may do inside that merchant; leaving it off gives them
+  their platform role there.
+- **`selected` with an empty list** reaches nothing. That is a valid thing to
+  mean, and it is how you park somebody's access without removing them.
+
+Read it back with `GET /v1/platform/members/:accountId/merchants`.
+
+<Note>
+This governs people signed in to the dashboard. It does not narrow an API key:
+a secret platform key acts for every merchant regardless of who minted it.
+Narrow keys with allowlists, and narrow people with grants.
+</Note>

@@ -1,0 +1,62 @@
+---
+title: "Questions platforms ask"
+description: "Custody, fees, isolation, browser keys, and what happens to your merchants if you stop."
+---
+
+<AccordionGroup>
+  <Accordion title="Do our merchants need a Reclack account?">
+    No. You provision the workspace with your key, and the merchant never signs
+    up, never sees a Reclack login and never holds a credential. If you later
+    want to hand one a direct login, that is possible, but nothing requires it.
+  </Accordion>
+
+  <Accordion title="Do we ever hold our merchants' money?">
+    Only if you choose to. Payments move from the payer's wallet to a
+    settlement address in one on-chain transaction. If that address is the
+    merchant's, the money never touches you. If it is yours, it does, and you
+    then owe them their share. See [Settlement](/platforms/settlement).
+  </Accordion>
+
+  <Accordion title="Can we charge our merchants a fee on top?">
+    Platform fees are configured on the platform rather than passed per call.
+    Talk to us about the arrangement you want before you build around it.
+  </Accordion>
+
+  <Accordion title="What stops one merchant seeing another's data?">
+    Every request is scoped to the merchant named in the header, and the header
+    is checked against the platform that owns the key before anything else
+    runs. There is no query that returns two merchants' objects together, and
+    that includes your own platform records.
+  </Accordion>
+
+  <Accordion title="Can a platform key be used from a browser?">
+    Only a publishable one, and only for the payer-facing calls. A secret
+    platform key in client-side code exposes every merchant you hold. Issue a
+    publishable key with a domain allowlist instead. See
+    [Keys and access](/platforms/keys).
+  </Accordion>
+
+  <Accordion title="What happens to our merchants if we stop?">
+    Their workspaces and their records are real and they survive. Suspending a
+    platform stops its keys immediately without deleting anything, and the
+    merchants' own data, settlement addresses and history remain.
+  </Accordion>
+
+  <Accordion title="Can a merchant leave and take their workspace?">
+    The records are theirs. Talk to us about the specific case: what it takes
+    depends on whether they were settling to their own address already.
+  </Accordion>
+
+  <Accordion title="How many merchants can we provision?">
+    There is no documented ceiling, but writes are throttled at around 20 a
+    minute, so a bulk migration needs a queue rather than a loop. Tell us
+    before you provision in the thousands.
+  </Accordion>
+
+  <Accordion title="Why did a merchant uid stop resolving?">
+    Almost always the wrong environment or the wrong platform's key. A merchant
+    that does not exist, one belonging to another platform, and a live merchant
+    named by a sandbox key all answer identically, on purpose. Check the key
+    before you check the merchant.
+  </Accordion>
+</AccordionGroup>

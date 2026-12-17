@@ -1,0 +1,69 @@
+---
+title: "Going live"
+description: "The checklist before real money moves, and the things that bite platforms in production."
+---
+
+Sandbox and live are separate worlds. A merchant you provisioned in sandbox
+does not exist in live, and a sandbox key cannot name a live merchant. Going
+live is therefore a real migration, not a flag.
+
+## The checklist
+
+<Steps>
+  <Step title="Run one merchant end to end in sandbox">
+    Provision it, add a product and a price, open a checkout, pay it with a
+    test wallet, and confirm the webhook arrives at your endpoint and your
+    handler does the right thing. Then do it again with a failing payment.
+  </Step>
+  <Step title="Issue a live platform key, with an IP allowlist">
+    It acts for every merchant you hold. The allowlist is the cheapest control
+    available and the one most often skipped.
+  </Step>
+  <Step title="Decide and document the settlement model">
+    Merchant wallets, your wallet, or merchant-first with yours as the
+    fallback. Know which chains each merchant will actually be offered, and
+    tell them. See [Settlement](/platforms/settlement).
+  </Step>
+  <Step title="Provision your live merchants and store the new uids">
+    A separate column from the sandbox ones. Code that reads the wrong column
+    fails as a not-found, which is the same answer as a merchant that is not
+    yours, so the error will not tell you what is wrong.
+  </Step>
+  <Step title="Register the live webhook endpoint and verify signatures">
+    A different secret from sandbox. Verify before acting, and make the
+    handler idempotent.
+  </Step>
+  <Step title="Alert on unresolved merchants">
+    A merchant uid that no longer resolves should page somebody, not retry.
+  </Step>
+  <Step title="Pace your provisioning">
+    Writes are throttled at around 20 a minute. A bulk migration of existing
+    users needs a queue, not a loop.
+  </Step>
+</Steps>
+
+## What bites in production
+
+**The environment mix-up.** By far the most common. Every failure mode of the
+merchant header answers identically, so a sandbox uid sent with a live key
+looks exactly like a merchant somebody deleted. Keep the two sets of uids
+clearly apart and log which environment a call was made in.
+
+**The forgotten header.** A call that should have been scoped to a merchant
+but was not either fails or acts at the platform level. Wrap your client so
+the header cannot be omitted by accident.
+
+**The fallback nobody mentioned.** Turning on a platform settlement wallet
+moves money for every merchant who has not configured that chain, including
+existing ones, from the moment it is saved.
+
+**The webhook flood.** One endpoint now carries every merchant's traffic.
+
+**The uid from user input.** Read it from your own database against the
+authenticated user, never from a request parameter.
+
+## Before you scale
+
+Talk to us before you provision in the thousands, or before you build around
+platform fees. Both have arrangements that are better set up in advance than
+retrofitted. Write to [hello@reclack.com](mailto:hello@reclack.com).

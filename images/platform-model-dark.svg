@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430" role="img" aria-label="A platform provisions a merchant and holds one key. A customer pays the merchant's checkout. Settlement goes to the merchant's address where one is set, and to the platform's address otherwise.">
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c8496"/>
+    </marker>
+    <style>
+      .t { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      .big { font-size: 15px; font-weight: 600; fill: #eef1f5; }
+      .who { font-size: 10.5px; fill: #7d8495; letter-spacing: 0.08em; }
+      .note { font-size: 11.5px; fill: #a4abba; }
+      .lbl { font-size: 11.5px; fill: #a4abba; }
+      .edge { stroke: #39404d; stroke-width: 1.5; fill: none; marker-end: url(#pa); }
+      .edge-soft { stroke: #39404d; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#pa); }
+    </style>
+  </defs>
+  <rect width="1000" height="430" fill="#0b0d11"/>
+  <g class="t">
+
+    <!-- Your platform: one key, and the thing that creates the workspace. -->
+    <rect x="30" y="40" width="210" height="124" rx="12" fill="#1b1830" stroke="#312a52" stroke-width="1.5"/>
+    <text class="who" x="52" y="68">YOUR PLATFORM</text>
+    <text class="big" x="52" y="92" fill="#8F7DFF">One key</text>
+    <text class="note" x="52" y="116">Provisions each merchant</text>
+    <text class="note" x="52" y="133">and acts for them.</text>
+
+    <!-- The merchant's own workspace. -->
+    <rect x="395" y="40" width="210" height="124" rx="12" fill="#14171d" stroke="#252b35" stroke-width="1.5"/>
+    <text class="who" x="417" y="68">MERCHANT</text>
+    <text class="big" x="417" y="92">Their workspace</text>
+    <text class="note" x="417" y="116">Products, prices, customers,</text>
+    <text class="note" x="417" y="133">subscriptions, invoices.</text>
+
+    <!-- The payer. -->
+    <rect x="395" y="268" width="210" height="106" rx="12" fill="#14171d" stroke="#252b35" stroke-width="1.5"/>
+    <text class="who" x="417" y="296">THEIR CUSTOMER</text>
+    <text class="big" x="417" y="320">Pays the checkout</text>
+    <text class="note" x="417" y="344">Signs once, in their wallet.</text>
+
+    <!-- Where the money can land, in the order it is resolved. -->
+    <rect x="760" y="30" width="210" height="124" rx="12" fill="#102a1b" stroke="#1f4630" stroke-width="1.5"/>
+    <text class="who" x="782" y="58">FIRST CHOICE</text>
+    <text class="big" x="782" y="82" fill="#4ade80">Merchant's address</text>
+    <text class="note" x="782" y="106">Where they have set one</text>
+    <text class="note" x="782" y="123">for that chain.</text>
+
+    <rect x="760" y="250" width="210" height="124" rx="12" fill="#1b1830" stroke="#312a52" stroke-width="1.5"/>
+    <text class="who" x="782" y="278">FALLBACK</text>
+    <text class="big" x="782" y="302" fill="#8F7DFF">Your address</text>
+    <text class="note" x="782" y="326">Where the merchant has</text>
+    <text class="note" x="782" y="343">not set one.</text>
+
+    <!-- Each label sits in the clear span between two boxes, never over one. -->
+    <path class="edge" d="M 240 102 H 385"/>
+    <text class="lbl" x="312" y="92" text-anchor="middle">provisions</text>
+
+    <path class="edge" d="M 500 258 V 174"/>
+    <text class="lbl" x="514" y="220">pays</text>
+
+    <path class="edge" d="M 605 92 H 750"/>
+    <text class="lbl" x="677" y="82" text-anchor="middle">settles</text>
+
+    <path class="edge-soft" d="M 605 140 C 680 140, 690 312, 750 312"/>
+    <text class="lbl" x="648" y="258" text-anchor="middle">or</text>
+
+    <text class="note" x="30" y="408">Neither address set means that chain is never offered to the payer.</text>
+  </g>
+</svg>

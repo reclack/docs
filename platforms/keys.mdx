@@ -1,0 +1,92 @@
+---
+title: "Keys and access"
+description: "Secret keys that act for every merchant, publishable keys for the browser, and how to narrow both."
+---
+
+A platform key is the most powerful credential Reclack issues. It can act for
+every merchant you hold, so it is worth more care than a single merchant's
+key.
+
+The comparison that matters: a merchant's key, if leaked, exposes one
+merchant. A platform's secret key exposes all of them at once, along with the
+ability to provision more. Everything on this page follows from that
+difference.
+
+## Issuing one
+
+```bash
+curl -X POST "https://api.reclack.com/v1/platform/keys" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Production server",
+    "ip_allowlist": ["203.0.113.14", "203.0.113.15"]
+  }'
+```
+
+| Field | Notes |
+| --- | --- |
+| `name` | What it is for. You will have several; name them by where they run. |
+| `publishable` | Mints a key a web page may carry. Payer-facing calls only. |
+| `ip_allowlist` | Where a secret key may be presented from. Empty means anywhere. |
+| `domain_allowlist` | Which pages a publishable key may be used on. Empty means anywhere. |
+
+The secret is returned once, on creation. There is no endpoint that will show
+it to you again.
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/platform/keys` | The keys you hold, without their secrets. |
+| `POST /v1/platform/keys` | Issue one. |
+| `POST /v1/platform/keys/:id/revoke` | Stop it, immediately. |
+
+## Secret and publishable
+
+**A secret key** goes on your server and nowhere else. It acts for every
+merchant you provisioned, in full. Put an IP allowlist on it: it is the single
+credential whose loss matters most, and the allowlist is the cheapest control
+you will ever add.
+
+**A publishable key** is for the browser. It is scoped to the payer-facing
+calls and cannot read your merchants, issue keys or change settlement. Give it
+a domain allowlist naming the pages your checkout actually runs on.
+
+<Warning>
+A secret platform key in client-side JavaScript exposes every merchant on your
+platform, not just the one whose page it is. If you need a key in a browser,
+it is a publishable one, without exception.
+</Warning>
+
+## Rotation
+
+Issue the new key, deploy it, confirm traffic has moved, then revoke the old
+one. Revocation takes effect on the next request, so do not revoke first.
+
+Keys outlive neither the platform nor the person who minted them. Suspending a
+platform stops all of its keys at once, without deleting anything, and
+membership is checked per request rather than at the moment a key was issued.
+
+## Permissions
+
+Platform routes are gated on the same permissions a merchant's team is held
+to, applied at the platform level:
+
+| Route group | Permission |
+| --- | --- |
+| `/v1/platform/members`, `/v1/platform/roles` | `roles.read`, `roles.write` |
+| `/v1/platform/settlement-accounts` | `settlement_accounts.read`, `settlement_accounts.write` |
+| `/v1/platform/keys` | `credentials.write` |
+
+A key issued by a member who later loses a permission does not keep it: the
+check runs against current membership on every call.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Your team" href="/platforms/team">
+    Members, roles, and limiting a person to some merchants.
+  </Card>
+  <Card title="Going live" href="/platforms/going-live">
+    The checklist before you point real money at this.
+  </Card>
+</CardGroup>

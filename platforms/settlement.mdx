@@ -1,0 +1,123 @@
+---
+title: "Settlement"
+description: "Which address a payment reaches, resolved per chain, with your platform wallet as the fallback."
+---
+
+Settlement is the part of a platform integration worth reading twice, because
+it decides whose wallet the money ends up in.
+
+Reclack is non-custodial. A payment moves from the payer's wallet to a
+settlement address, on chain, in one transaction. Nothing is held in between,
+by us or by you, unless you deliberately make your own address the
+destination.
+
+## The rule
+
+For a given payment on a given chain, the destination is resolved in this
+order:
+
+<Steps>
+  <Step title="The merchant's own address for that chain">
+    If the merchant has registered a settlement account for the chain being
+    paid on, the money goes there. It never touches you.
+  </Step>
+  <Step title="Your platform's address for that chain">
+    If the merchant has not, and you have, the money goes to you. Paying the
+    merchant their share is then something you do yourself, off Reclack.
+  </Step>
+  <Step title="Neither">
+    If neither side has an address for that chain, the chain is not offered to
+    the payer at all. They cannot pick it, so no payment can be stranded.
+  </Step>
+</Steps>
+
+It is resolved **per chain**, not per merchant. A merchant with their own Base
+address and nothing on Polygon settles Base payments to themselves and Polygon
+payments to you, at the same time, under the same rule.
+
+<Warning>
+**Nominating a platform wallet changes where money goes for existing
+merchants.** Every merchant of yours who has not configured that chain starts
+settling to you from the moment you save it, including ones who have been
+trading for months.
+
+That is the intended behaviour, and it is how a platform offers chains its
+merchants have not set up. Check it is what you mean before you turn it on for
+a live platform.
+</Warning>
+
+## Setting the platform's addresses
+
+These are your own, at the platform level, and they are the fallback for every
+merchant you hold.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/platform/settlement-accounts" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "network": "base",
+    "address": "0x71A4f2b7C0E1d3A9b8F5c2D4e6A8b0C2d4E6f8A0",
+    "label": "Platform treasury"
+  }'
+```
+
+| Call | What it does |
+| --- | --- |
+| `GET /v1/platform/settlement-accounts` | Your platform's addresses, per chain. |
+| `POST /v1/platform/settlement-accounts` | Add one for a chain. |
+| `PATCH /v1/platform/settlement-accounts/:id` | Change the label, or disable it. |
+
+## Setting a merchant's address
+
+The same object, under the merchant's own scope. Either the merchant does this
+in the dashboard, or you do it for them with the merchant header.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/settlement-accounts" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Reclack-Merchant: mch_4Km1XsQ8Tz" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "network": "base",
+    "address": "0x9bE3c1D5a7F2048e6B1c3D5f7A9b0C2d4E6f8A02",
+    "label": "Ojà operating wallet"
+  }'
+```
+
+## Choosing a model
+
+**Merchants settle to themselves.** The cleanest arrangement. Money never
+touches you, there is nothing to reconcile and nothing to hold. Set no
+platform wallet at all, and onboarding includes collecting an address.
+
+**You settle, then pay out.** Set a platform wallet and no merchant wallets.
+Every payment lands with you and you owe each merchant their share. Simple to
+integrate, and a much heavier regulatory and operational position: you are now
+holding other people's money.
+
+**Merchant first, you as the fallback.** The default shape. A merchant who has
+set up a chain gets paid directly on it; one who has not can still accept
+payments on chains you cover. Most platforms want this, and it is worth being
+explicit with merchants about which chains they have not configured.
+
+<Tip>
+Whichever you choose, surface it in your own interface. A merchant who does
+not know their Polygon payments are going to you will find out at the worst
+possible moment.
+</Tip>
+
+## Checking what a merchant will actually be offered
+
+Read the merchant's settlement accounts with the merchant header, and your
+own without it. The union of the chains covered is what their payers can pick
+from.
+
+```bash
+curl "https://api.reclack.com/v1/settlement-accounts" \
+  -H "Api-Key: $RECLACK_PLATFORM_KEY" \
+  -H "Reclack-Merchant: mch_4Km1XsQ8Tz"
+```
+
+See [Settlement](/guides/settlement) for the object's full shape and
+[Networks](/networks) for the chains available.
