@@ -1,0 +1,97 @@
+---
+title: "Rate limits and pagination"
+description: "How many requests you may make, how many rows a list returns, and what to do when you hit either."
+---
+
+Two limits shape most integrations: how often you may call, and how much a
+list gives you at once.
+
+## Rate limits
+
+Limits are per route rather than global, because the routes do not cost the
+same. A read is cheap. A write that mints a credential or sends mail is not.
+
+| Kind of route | Roughly |
+| --- | --- |
+| Reads | 30 a minute |
+| Ordinary writes | 20 a minute |
+| Keys, members, roles | 10 a minute |
+| Anything that sends an email | 5 a minute |
+
+Exceeding one returns `429` with a `rate_limited` error. Nothing was done, so
+retrying is safe.
+
+```js
+if (res.status === 429) {
+  await sleep(backoff(attempt));
+  return retry();
+}
+```
+
+<Warning>
+Back off rather than retrying immediately. A tight retry loop against a 429
+is how a short burst becomes a sustained one.
+</Warning>
+
+### Designing around them
+
+**Queue bulk work.** Provisioning a thousand merchants, or importing a
+catalog, is a queue with a worker, not a loop. At 20 writes a minute, a
+thousand rows takes an hour, and a loop that ignores that will spend most of
+it being refused.
+
+**Do not poll for state.** Webhooks exist so you do not have to. Polling a
+payment every second to see whether it confirmed burns your allowance on the
+one thing you could have been told about.
+
+**Cache what does not change.** The network list and your product catalog do
+not change between requests.
+
+## Pagination
+
+Lists are paged. The defaults are chosen for a dashboard, not a bulk export.
+
+| | |
+| --- | --- |
+| Default page size | 15 |
+| Maximum page size | 200 |
+
+```bash
+curl "https://api.reclack.com/v1/transactions?page=2&per_page=50" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+Ask for what you need. A job that always asks for 200 is slower per page and
+no faster overall than one that asks for 50, and it is harder on everything
+in between.
+
+### Reading everything
+
+Page until a page comes back short. Do not assume a total you were given at
+the start still holds: rows arrive while you read.
+
+```js
+let page = 1, all = [];
+for (;;) {
+  const { data } = await list({ page, per_page: 100 });
+  all.push(...data);
+  if (data.length < 100) break;
+  page += 1;
+}
+```
+
+<Note>
+For a genuine export, order by something stable and record where you stopped,
+so a job that dies halfway can resume rather than start again.
+</Note>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Errors" href="/errors">
+    What a failure looks like, and which ones to retry.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    Making a repeated call safe.
+  </Card>
+</CardGroup>

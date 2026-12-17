@@ -1,0 +1,66 @@
+---
+title: "Let the payer name the amount"
+description: "Donations, top-ups and pay-what-you-want, with a floor, a ceiling and a suggested figure."
+---
+
+Most payments are for a price you set. Some are not: a donation, an account
+top-up, an invoice the customer part-pays. For those, the payer types the
+amount and you bound what they may type.
+
+## Setting it up
+
+A payment link of type `custom_amount` collects a figure from the payer
+instead of charging a price from your catalog.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/payment-links" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Support our work",
+    "type": "custom_amount",
+    "min_amount": "5.00",
+    "max_amount": "500.00",
+    "preset_amount": "25.00",
+    "networks": ["base"]
+  }'
+```
+
+### min_amount
+
+The floor. A payer cannot submit less. Set it high enough that the network fee
+is not most of what you receive: a 1.00 USDC donation on a chain that costs
+0.40 in gas is a bad experience for the person giving it.
+
+### max_amount
+
+The ceiling. Mostly a typo guard. Somebody meaning 50.00 who types 5000.00 is
+a refund conversation you would rather not have.
+
+### preset_amount
+
+What the field is filled with when the page opens. The payer can change it.
+Most people do not, which makes this the single most effective number on the
+page.
+
+<Warning>
+`preset_amount`, `min_amount` and `max_amount` apply to `custom_amount` links.
+A link of type `price` charges the price from your catalog and ignores all
+three.
+</Warning>
+
+## Choosing the bounds
+
+Set the preset to a figure you would be happy with rather than the lowest you
+would accept. People anchor on it.
+
+Keep the floor and the ceiling far apart. Bounds that are too tight read as
+you deciding for them, which defeats the point of asking.
+
+## What you receive
+
+A custom-amount payment is an ordinary payment once it is made. It settles to
+the same address, raises the same `payment.completed` event, and appears in
+the same lists. The only difference is where the figure came from.
+
+See [Payment links](/guides/payment-links) for everything else a link can do.

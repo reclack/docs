@@ -1,0 +1,75 @@
+---
+title: "How Reclack works"
+description: "The four ideas that make stablecoin billing different from card billing."
+---
+
+Reclack is billing infrastructure for stablecoin payments. If you have
+integrated a card processor before, most of it will feel familiar: products,
+prices, customers, checkouts, invoices, webhooks.
+
+Four things are genuinely different, and they are the ones worth reading
+before you write any code.
+
+## Nothing is stored, so nothing is charged
+
+A card processor keeps a credential and charges it when you ask. Reclack
+keeps nothing. The customer signs a bounded approval in their own wallet, and
+every collection runs against that approval.
+
+This is why there is no "update card" flow and no vault. It is also why a
+customer can end the relationship without telling you: the approval is theirs
+to revoke.
+
+See [The bounded approval](/billing/approvals).
+
+## Money never passes through us
+
+A payment moves from the payer's wallet to a settlement address you nominate,
+in one transaction, on chain. Reclack is never in the path.
+
+There is no balance to withdraw, no payout schedule and no float. There is
+also nobody who can freeze your money, because there is nobody holding it.
+
+See [Settlement](/guides/settlement).
+
+## Confirmed is final
+
+A confirmed blockchain transaction cannot be reversed. There is no chargeback
+mechanism, no dispute window and no way for us to undo a settled payment.
+
+That removes a whole category of risk, and it puts refunds entirely in your
+hands: a refund is a payment you choose to send, under your own terms.
+
+## The chain is part of the deal
+
+A price sells on specific chains. A payer picks one at checkout, and the
+subscription that follows lives on that chain, because the approval is a
+contract there.
+
+This is why adding a chain to a price affects new subscriptions rather than
+existing ones, and why a settlement address is per chain rather than per
+account.
+
+See [Chains a price sells on](/billing/chains).
+
+## What stays the same
+
+Everything else. Products and prices model your catalog. Customers are who is
+paying. A checkout is a page they pay on. Invoices are bills. Webhooks tell
+your application what happened, and you verify them before acting.
+
+If you have built this before, you already know the shape.
+
+## Next
+
+<CardGroup cols={3}>
+  <Card title="Take your first payment" href="/quickstart">
+    A sandbox payment, end to end, in about ten minutes.
+  </Card>
+  <Card title="How the objects fit" href="/guides/objects">
+    The whole object model on one page.
+  </Card>
+  <Card title="Glossary" href="/start/glossary">
+    The words we use, and what each one means here.
+  </Card>
+</CardGroup>

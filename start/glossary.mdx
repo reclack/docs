@@ -1,0 +1,115 @@
+---
+title: "Glossary"
+description: "The words these docs use, and what each one means in Reclack specifically."
+---
+
+Several of these words mean something slightly different here than they do
+elsewhere. Where that is true, the entry says so.
+
+## Approval
+
+The permission a customer signs in their wallet, bounded to an amount, that
+later collections run against. Not a stored credential, and revocable by the
+customer at any time. See [The bounded approval](/billing/approvals).
+
+## Asset
+
+What is being paid, on a given chain. USDC today. A chain plus an asset is
+what denominates an amount, which is why the same price can be offered on
+several chains without being converted.
+
+## Cadence
+
+How often a recurring price charges: `monthly`, `yearly`, `custom` and the
+rest. Periods are counted in fixed days rather than calendar months. See
+[Cadences and terms](/billing/pricing).
+
+## Chain, network
+
+Used interchangeably. The blockchain a payment is made on. The API field is
+`network`.
+
+## Checkout session
+
+A page we host and you brand, created for one payment. It expires. Creating
+one is how most payments start.
+
+## Collection
+
+An attempt to take money against an approval. A subscription period produces
+one; a retry after a failure produces another.
+
+## Customer
+
+Who is paying. Carries an email, a name and your own `external_id`, which is
+how you match them to a record of yours.
+
+## Environment
+
+Sandbox or live. Decided by the API key you present, not by the URL: both
+environments are served from the same host. See [Environments](/environments).
+
+## Invoice
+
+A bill. A subscription opens one per period automatically; you can also
+create one by hand and send it.
+
+## Merchant
+
+A Reclack workspace. For most people there is one, and it is yours. On a
+platform, each of your users has their own. See
+[Reclack for Platforms](/platforms/overview).
+
+## Metadata
+
+Your own key-value data on an object. Comes back on reads and on webhook
+payloads, and is the normal way to carry your own ids.
+
+## Non-custodial
+
+Money moves from the payer's wallet to your address without passing through
+Reclack. We never hold it.
+
+## Past due
+
+A subscription whose collection failed and is being retried. Still a live
+subscription, and most of them recover. Not a cancellation.
+
+## Payment link
+
+A shareable page that sells a price or collects an amount the payer names.
+Unlike a checkout session, it does not expire and can be paid many times.
+
+## Platform
+
+A company whose own customers are merchants. A platform provisions merchants
+and acts for them with one key.
+
+## Price
+
+What a product costs, on which chains, how often. A product can have several.
+
+## Product
+
+The thing you sell. Carries a name and a description, and has prices under
+it.
+
+## Reference
+
+Reclack's public id for a payment. Appears in responses, on the chain record
+and in support conversations.
+
+## Settlement address
+
+Where payments land, nominated by you, one per chain. See
+[Settlement](/guides/settlement).
+
+## Transaction
+
+A payment, as recorded by us: the chain, the hash, the amount that landed and
+what it paid for.
+
+## uid
+
+The public id of an object, and the one every response uses. What you store
+against your own records.

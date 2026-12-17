@@ -1,0 +1,70 @@
+---
+title: "Reconciling"
+description: "Matching the payments you recorded against the money that actually arrived."
+---
+
+Reconciliation on this rail is easier than on cards, because every payment
+names the transaction that settled it. There is no statement to wait for and
+no aggregate line to unpick.
+
+## What a payment carries
+
+Each one records the chain it was made on, the transaction hash, the asset,
+the amount that actually landed and the address it landed at. That is enough
+to tie a row in your books to a transaction anybody can look up.
+
+```bash
+curl "https://api.reclack.com/v1/transactions?limit=100" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+### The amount that landed
+
+Use the recorded amount rather than the amount you asked for. They are
+normally the same, and when they are not, the recorded one is what is in your
+wallet.
+
+### The chain and the hash
+
+Together these identify the transaction uniquely. A support question that
+starts "the customer says they paid" ends with one of these in a block
+explorer.
+
+### Your own reference
+
+Whatever you put in `metadata` comes back here. An integration that sets an
+order id at checkout reconciles by joining on it; one that does not spends the
+month matching amounts and timestamps by hand.
+
+## A monthly close
+
+<Steps>
+  <Step title="List completed payments for the period">
+    Filter to `completed`. Open and expired sessions are not money.
+  </Step>
+  <Step title="Group by settlement address">
+    Each address is a wallet you can check independently. The totals should
+    agree with what the chain shows.
+  </Step>
+  <Step title="Match against your own records">
+    Join on the metadata you set. Anything unmatched on either side is the
+    list worth looking at.
+  </Step>
+  <Step title="Account for fees separately">
+    What arrives at your address is net of the Reclack fee, which is recorded
+    on the payment rather than taken out of band.
+  </Step>
+</Steps>
+
+<Note>
+Gas is paid by the payer, not deducted from what you receive. It does not
+appear in your reconciliation at all.
+</Note>
+
+## Pagination
+
+Lists return 15 rows by default and at most 200 per page. Ask for what you
+need rather than the maximum: a reconciliation job that pulls 200 at a time
+over a year of payments is slower than one that pages properly.
+
+See [Settlement](/guides/settlement) for where each chain's money lands.

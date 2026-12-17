@@ -1,0 +1,89 @@
+---
+title: "Get started"
+description: "Create an account, take a payment in the sandbox, and learn how Reclack is put together."
+sidebarTitle: "Overview"
+---
+
+Reclack is billing infrastructure for stablecoin payments. Your customer pays
+from the wallet they already use, the money settles to an address you control,
+and nothing is held in between.
+
+## Create an account
+
+<div className="rk-split">
+  <div>
+    <p>The sandbox is available the moment you sign up, so you can build and
+    test the whole integration before anything real moves. It is the same API
+    and the same objects, on test chains.</p>
+
+    <p>Going live is a key swap. There is no second hostname to configure and
+    no separate integration to write.</p>
+
+    <p><a href="https://app.reclack.com/register">Create an account</a></p>
+  </div>
+  <div>
+    <img className="block dark:hidden" src="/images/hero-checkout.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+    <img className="hidden dark:block" src="/images/hero-checkout-dark.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+  </div>
+</div>
+
+## Start building
+
+<CardGroup cols={3}>
+  <Card title="Take your first payment" href="/quickstart">
+    A sandbox payment, end to end, in about ten minutes.
+  </Card>
+  <Card title="How Reclack works" href="/start/how-it-works">
+    The four ideas that make this different from card billing.
+  </Card>
+  <Card title="How the objects fit" href="/guides/objects">
+    Products, prices, customers, checkouts, subscriptions, invoices.
+  </Card>
+  <Card title="Get your API keys" href="/authentication">
+    Create a key, and send your first authenticated request.
+  </Card>
+  <Card title="Sandbox and live" href="/environments">
+    What the two environments share, and what they do not.
+  </Card>
+  <Card title="Test your integration" href="/developers/testing">
+    What to exercise before real money is involved.
+  </Card>
+</CardGroup>
+
+## What you can build
+
+<CardGroup cols={3}>
+  <Card title="Take a one-off payment" href="/payments/overview">
+    A hosted page, an embed, or a link you share.
+  </Card>
+  <Card title="Sell a subscription" href="/billing/overview">
+    One approval, then periods that collect themselves.
+  </Card>
+  <Card title="Bill for usage" href="/guides/usage-billing">
+    Metered plans charged in arrears on what you record.
+  </Card>
+  <Card title="Send an invoice" href="/guides/invoices">
+    Line items, a due date, a PDF and a pay link.
+  </Card>
+  <Card title="Sell where you already sell" href="/guides/sell-anywhere">
+    A storefront, a community, an automation tool.
+  </Card>
+  <Card title="Run billing for others" href="/platforms/overview">
+    Provision merchants and bill under your own brand.
+  </Card>
+</CardGroup>
+
+## Before you go live
+
+<CardGroup cols={3}>
+  <Card title="Settlement" href="/guides/settlement">
+    Nominate where each chain's money lands. Without one, that chain is never
+    offered.
+  </Card>
+  <Card title="Webhooks" href="/webhooks/overview">
+    Act on the signed event, never on the browser redirect.
+  </Card>
+  <Card title="Glossary" href="/start/glossary">
+    The words these docs use, and what each means here.
+  </Card>
+</CardGroup>

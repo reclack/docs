@@ -1,0 +1,90 @@
+---
+title: "Testing your integration"
+description: "What the sandbox gives you, how to force a failure, and what to check before you go live."
+---
+
+The sandbox is the same API, the same objects and the same events, on test
+chains. Nothing in it costs money, and nothing in it is pretend: a sandbox
+payment is a real transaction on a real test network.
+
+## Getting in
+
+Create a sandbox key in the dashboard. Point your code at the same host you
+will use in production.
+
+```bash
+export RECLACK_KEY="rk_test_..."
+```
+
+The key decides the environment, not the URL. There is no separate sandbox
+hostname to remember and no config flag to forget on the way out.
+
+## Getting test funds
+
+Sandbox chains are public testnets, so test tokens come from their faucets
+rather than from us. See [Networks](/networks) for which chains are available
+in sandbox and where to fund a wallet on each.
+
+## What to exercise
+
+A happy path proves very little. These are the ones that find bugs.
+
+<Steps>
+  <Step title="A payment that confirms">
+    The baseline. Check that your handler fulfils on the webhook rather than
+    on the redirect.
+  </Step>
+  <Step title="A payer who abandons the page">
+    Open a checkout and close it. The session should expire, and your
+    application should not be holding stock or an order for it.
+  </Step>
+  <Step title="A delivery your endpoint rejects">
+    Return a 500 on purpose. Watch the retries arrive, fix the handler, and
+    confirm the replay lands.
+  </Step>
+  <Step title="The same event twice">
+    Replay a delivery you already handled. If anything happens the second
+    time, your handler is not idempotent.
+  </Step>
+  <Step title="A subscription renewal">
+    Rather than waiting for a period, ask us and we will advance one for you
+    in sandbox.
+  </Step>
+  <Step title="A failed collection">
+    Empty the test wallet before a renewal. The subscription should go past
+    due and recover when you refund the wallet.
+  </Step>
+</Steps>
+
+## Verifying against a local endpoint
+
+Your handler is on `localhost` and Reclack cannot reach it. Use a tunnel, and
+register the tunnel's URL as a sandbox webhook endpoint. Keep it to sandbox:
+a tunnel in a live endpoint is a tunnel somebody will forget to remove.
+
+## Before you go live
+
+<Steps>
+  <Step title="Swap the key">
+    A live key, from the dashboard. Everything else stays as it is.
+  </Step>
+  <Step title="Register a settlement address">
+    Per chain you intend to accept. A chain with no address is never offered
+    to a payer, which is the most common "why can nobody pay me" question.
+  </Step>
+  <Step title="Register the live webhook endpoint">
+    A different secret from sandbox. Verify it before you act on anything.
+  </Step>
+  <Step title="Re-check the redirect">
+    Confirm your success page does not fulfil anything on its own.
+  </Step>
+  <Step title="Take one real payment">
+    A small one, to your own wallet. It is worth the gas.
+  </Step>
+</Steps>
+
+<Note>
+Sandbox merchants and live merchants are separate records. On a platform, you
+provision again with the live key and store a second uid. See
+[Going live](/platforms/going-live).
+</Note>

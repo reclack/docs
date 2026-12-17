@@ -1,0 +1,88 @@
+---
+title: "Developers"
+description: "The tools for building on Reclack from code: the API, the browser packages, webhooks and the sandbox."
+sidebarTitle: "Overview"
+---
+
+Everything in Reclack is plain HTTP and JSON. The browser packages are
+optional, the sandbox is a full copy of the API, and every state change is
+available as a signed event.
+
+## Get started
+
+<div className="rk-split">
+  <div>
+    <p>Create a sandbox key, point your code at the same host you will use in
+    production, and take a payment with a test wallet. The key decides which
+    environment you are talking to, not the URL.</p>
+
+    <p>Register a webhook endpoint, verify the signature on every delivery,
+    and you have the whole loop: create, pay, hear about it.</p>
+
+    <p><a href="/quickstart">Take your first payment</a></p>
+  </div>
+  <div>
+    <img className="block dark:hidden" src="/images/developer-console.svg" alt="The dashboard's Logs tab, listing recent API requests with their method, path and status, beside a card showing a sandbox key." />
+    <img className="hidden dark:block" src="/images/developer-console-dark.svg" alt="The dashboard's Logs tab, listing recent API requests with their method, path and status, beside a card showing a sandbox key." />
+  </div>
+</div>
+
+## Essentials
+
+<CardGroup cols={3}>
+  <Card title="Authentication" href="/authentication">
+    API keys, scopes and the headers we accept.
+  </Card>
+  <Card title="Environments" href="/environments">
+    Sandbox and live, and what decides which one you are in.
+  </Card>
+  <Card title="Errors" href="/errors">
+    What a failure looks like, and which ones to retry.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    Making a repeated call safe.
+  </Card>
+  <Card title="How the objects fit" href="/guides/objects">
+    Products, prices, customers, checkouts, subscriptions, invoices.
+  </Card>
+  <Card title="API reference" href="/api-reference/introduction">
+    Every endpoint, object and error.
+  </Card>
+</CardGroup>
+
+## Webhooks
+
+<CardGroup cols={3}>
+  <Card title="Webhooks" href="/webhooks/overview">
+    Signed events for every state change, with retries.
+  </Card>
+  <Card title="Set up an endpoint" href="/webhooks/setup">
+    Create one, read a delivery, and answer it correctly.
+  </Card>
+  <Card title="Verify a signature" href="/webhooks/verifying">
+    Check the HMAC against the raw body before you act.
+  </Card>
+  <Card title="Retries and replay" href="/webhooks/retries">
+    What happens when your endpoint is down.
+  </Card>
+  <Card title="Event types" href="/webhooks/events">
+    Every event we send, and its payload.
+  </Card>
+  <Card title="For platforms" href="/platforms/events">
+    One endpoint for every merchant you hold.
+  </Card>
+</CardGroup>
+
+## In the browser
+
+<CardGroup cols={3}>
+  <Card title="SDKs and libraries" href="/sdks/overview">
+    What we publish, and what you do not need.
+  </Card>
+  <Card title="Checkout widget" href="/sdks/checkout-widget">
+    The embed, without building it yourself.
+  </Card>
+  <Card title="WalletKit" href="/sdks/walletkit">
+    Wallet discovery and connection.
+  </Card>
+</CardGroup>

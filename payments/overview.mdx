@@ -1,0 +1,72 @@
+---
+title: "Payments"
+description: "Take a one-time payment on a page we host, on your own site, or anywhere you can put a link."
+sidebarTitle: "Overview"
+---
+
+A payment is one customer paying one amount, once. It reaches them through a
+hosted page, an embed in your own site, or a link you share, and it settles
+straight to an address you control.
+
+## Get started
+
+<div className="rk-split">
+  <div>
+    <p>Create a checkout session for a price in your catalog or for an amount
+    you name. Send the customer to it. They pick a chain, sign once, and the
+    payment is made.</p>
+
+    <p>Your application hears about it on a signed webhook rather than on the
+    browser redirect, so an order is never fulfilled against a payment that
+    did not happen.</p>
+
+    <p><a href="/guides/checkout">Take a payment with Checkout</a></p>
+  </div>
+  <div>
+    <img className="block dark:hidden" src="/images/hero-checkout.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+    <img className="hidden dark:block" src="/images/hero-checkout-dark.png" alt="A hosted checkout page: the amount in USDC, the network, the wallets the browser exposes, and what the payer is approving." />
+  </div>
+</div>
+
+## Ways to take one
+
+<CardGroup cols={3}>
+  <Card title="Hosted checkout" href="/guides/checkout">
+    A page we host and you brand. The shortest path to a payment.
+  </Card>
+  <Card title="Embedded checkout" href="/guides/embedding">
+    The same page inside your own, with an allowlist of sites that may frame it.
+  </Card>
+  <Card title="Payment links" href="/guides/payment-links">
+    A shareable page for a fixed price or an amount the payer names.
+  </Card>
+  <Card title="Appearance" href="/guides/appearance">
+    Your logo, colours and wording on the hosted page.
+  </Card>
+  <Card title="Sell anywhere" href="/guides/sell-anywhere">
+    Put a checkout on the store, site or community you already run.
+  </Card>
+  <Card title="The checkout widget" href="/sdks/checkout-widget">
+    The browser package, if you would rather not build the embed yourself.
+  </Card>
+</CardGroup>
+
+## After a payment
+
+<CardGroup cols={3}>
+  <Card title="Settlement" href="/guides/settlement">
+    The addresses payments land at, one per chain.
+  </Card>
+  <Card title="Webhooks" href="/webhooks/overview">
+    The signed event that says a payment confirmed.
+  </Card>
+  <Card title="Networks and assets" href="/networks">
+    The chains you can take payment on, and in what.
+  </Card>
+</CardGroup>
+
+## Recurring instead
+
+A payment that repeats is a subscription, and it works differently: the
+customer signs one bounded approval and Reclack collects against it each
+period. See [Billing](/billing/overview).

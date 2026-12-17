@@ -1,0 +1,86 @@
+---
+title: "Confirming a payment"
+description: "What to trust that a payment happened, and what not to."
+---
+
+A payment is confirmed when the chain says so and Reclack has read it. Your
+application finds out through a signed webhook. Everything else that looks
+like confirmation is a hint.
+
+## Trust the event, not the browser
+
+When a payer finishes, their browser is sent to your `success_url`. That
+redirect is convenient for showing a thank-you page. It is not evidence.
+
+A browser can be closed before it redirects, on a train going into a tunnel.
+A URL can be opened by hand. Neither has anything to do with whether money
+moved.
+
+```js
+// The redirect: show something friendly.
+app.get("/thanks", (req, res) => res.render("thanks"));
+
+// The webhook: this is where the order is fulfilled.
+app.post("/hooks/reclack", async (req, res) => {
+  if (!verify(req)) return res.status(400).end();
+  if (req.body.type === "payment.completed") {
+    await orders.fulfil(req.body.data.metadata.order_id);
+  }
+  res.status(200).end();
+});
+```
+
+<Warning>
+Fulfilling on the redirect is the most common and most expensive mistake on
+this rail. Anyone who can guess the URL gets the goods.
+</Warning>
+
+## The states a payment moves through
+
+| Status | Meaning |
+| --- | --- |
+| `open` | Created and waiting. Nothing has been paid. |
+| `completed` | Confirmed on chain. This is the one to act on. |
+| `failed` | The attempt did not succeed. The payer may try again. |
+| `expired` | The session's deadline passed unpaid. |
+| `canceled` | Ended deliberately before payment. |
+
+`open` is not "nearly paid". A payer who opens a checkout and walks away
+leaves one behind, and most abandoned sessions sit in it until they expire.
+
+## Carry your own id
+
+Put your order id, invoice number or account id in `metadata` when you create
+the checkout. It comes back on the event, which is how you match a payment to
+the thing it paid for without keeping a lookup table of your own.
+
+```bash
+-d '{ "items": [...], "metadata": { "order_id": "4821" } }'
+```
+
+Every payment also carries a `reference`, which is Reclack's own public id for
+it, and the chain and transaction hash once it confirms.
+
+## Checking without waiting
+
+If you missed an event, read the payment rather than guessing:
+
+```bash
+curl "https://api.reclack.com/v1/transactions?limit=20" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+This is for reconciliation and for support questions. It is not a substitute
+for the webhook: polling for a state change you could have been told about
+costs you latency and costs us calls.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" href="/webhooks/overview">
+    Signed events, retries and replay.
+  </Card>
+  <Card title="Reconciling" href="/payments/reconciling">
+    Matching what landed against what you expected.
+  </Card>
+</CardGroup>
