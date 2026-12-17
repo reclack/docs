@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600" width="1180" height="600" role="img" aria-label="The dashboard's Logs tab, listing recent API requests with their method, path and status, beside a card showing a sandbox key and the environment it belongs to.">
+  <defs>
+    <filter id="dcShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#11131a" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .t { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+      .tab { font-size: 15px; fill: #4b5162; }
+      .tab-on { font-size: 15px; font-weight: 600; fill: #533AFD; }
+      .h { font-size: 15px; font-weight: 600; fill: #11131a; }
+      .col { font-size: 13px; fill: #8a86a3; }
+      .cell { font-size: 14px; fill: #2b2f3a; }
+      .ok { font-size: 12.5px; font-weight: 600; fill: #15803d; }
+      .warn { font-size: 12.5px; font-weight: 600; fill: #b45309; }
+      .k { font-size: 13px; fill: #6f6b85; }
+      .rule { stroke: #edeaf5; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1180" height="600" fill="#fbfbfd"/>
+
+  <g class="t">
+    <rect x="24" y="30" width="860" height="540" rx="16" fill="#ffffff" stroke="#e8e5f2" stroke-width="1.5"/>
+
+    <text class="tab" x="64" y="84">API keys</text>
+    <text class="tab" x="166" y="84">Webhooks</text>
+    <text class="tab" x="288" y="84">Events</text>
+    <text class="tab-on" x="366" y="84">Logs</text>
+    <rect x="364" y="98" width="42" height="2.5" rx="1.25" fill="#533AFD"/>
+    <line class="rule" x1="24" y1="99" x2="884" y2="99"/>
+
+    <text class="h" x="64" y="146">Recent requests</text>
+
+    <text class="col" x="64" y="186">Method</text>
+    <text class="col" x="166" y="186">Path</text>
+    <text class="col" x="610" y="186">Status</text>
+    <text class="col" x="754" y="186">Time</text>
+    <line class="rule" x1="64" y1="202" x2="844" y2="202"/>
+
+    <rect x="64" y="220" width="56" height="24" rx="6" fill="#f0eefa"/>
+    <text class="m" x="74" y="237" fill="#533AFD">POST</text>
+    <text class="m" x="166" y="237" fill="#2b2f3a">/v1/checkouts</text>
+    <rect x="610" y="220" width="60" height="24" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="622" y="237">201</text>
+    <text class="cell" x="754" y="238">82 ms</text>
+    <line class="rule" x1="64" y1="258" x2="844" y2="258"/>
+
+    <rect x="64" y="276" width="48" height="24" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="74" y="293" fill="#6f6b85">GET</text>
+    <text class="m" x="166" y="293" fill="#2b2f3a">/v1/transactions</text>
+    <rect x="610" y="276" width="60" height="24" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="622" y="293">200</text>
+    <text class="cell" x="754" y="294">31 ms</text>
+    <line class="rule" x1="64" y1="314" x2="844" y2="314"/>
+
+    <rect x="64" y="332" width="56" height="24" rx="6" fill="#f0eefa"/>
+    <text class="m" x="74" y="349" fill="#533AFD">POST</text>
+    <text class="m" x="166" y="349" fill="#2b2f3a">/v1/products</text>
+    <rect x="610" y="332" width="60" height="24" rx="7" fill="#fdf2e3"/>
+    <text class="warn" x="622" y="349">422</text>
+    <text class="cell" x="754" y="350">14 ms</text>
+    <line class="rule" x1="64" y1="370" x2="844" y2="370"/>
+
+    <rect x="64" y="388" width="56" height="24" rx="6" fill="#f0eefa"/>
+    <text class="m" x="74" y="405" fill="#533AFD">POST</text>
+    <text class="m" x="166" y="405" fill="#2b2f3a">/v1/products</text>
+    <rect x="610" y="388" width="60" height="24" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="622" y="405">201</text>
+    <text class="cell" x="754" y="406">76 ms</text>
+    <line class="rule" x1="64" y1="426" x2="844" y2="426"/>
+
+    <rect x="64" y="444" width="48" height="24" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="74" y="461" fill="#6f6b85">GET</text>
+    <text class="m" x="166" y="461" fill="#2b2f3a">/v1/products/prod_4Km1</text>
+    <rect x="610" y="444" width="60" height="24" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="622" y="461">200</text>
+    <text class="cell" x="754" y="462">22 ms</text>
+  </g>
+
+  <g class="t" filter="url(#dcShadow)">
+    <rect x="800" y="130" width="344" height="252" rx="16" fill="#ffffff" stroke="#e8e5f2" stroke-width="1.5"/>
+  </g>
+  <g class="t">
+    <text class="h" x="832" y="176">Your keys</text>
+
+    <text class="k" x="832" y="214">Environment</text>
+    <rect x="1010" y="196" width="102" height="25" rx="7" fill="#f0eefa"/>
+    <text class="ok" x="1022" y="213" fill="#533AFD">Sandbox</text>
+
+    <text class="k" x="832" y="256">Secret key</text>
+    <rect x="832" y="268" width="280" height="34" rx="8" fill="#f4f3f8"/>
+    <text class="m" x="846" y="290" fill="#2b2f3a">rk_test_4Km1XsQ8Tz…</text>
+
+    <text class="k" x="832" y="334">Base URL</text>
+    <rect x="832" y="346" width="280" height="22" rx="6" fill="#ffffff"/>
+    <text class="m" x="832" y="363" fill="#6f6b85">api.reclack.com</text>
+  </g>
+</svg>

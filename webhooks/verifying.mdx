@@ -3,14 +3,16 @@ title: "Verifying webhooks"
 description: "Check the signature before you trust a single field."
 ---
 
-Your webhook URL is reachable by anyone who learns it. The signature is what
-tells you a call came from Reclack and that the body was not altered on the
-way.
+Your webhook URL is reachable by anyone who learns it, and a URL is not a
+secret. Anybody can POST to it a body that looks exactly like one of ours.
 
-<Frame caption="The header carries the time and the signature over it">
-  <img className="block dark:hidden" src="/images/signature.svg" alt="The Reclack-Signature header split into its timestamp and its HMAC, above the string that gets signed." />
-  <img className="hidden dark:block" src="/images/signature-dark.svg" alt="The Reclack-Signature header split into its timestamp and its HMAC, above the string that gets signed." />
-</Frame>
+The signature is what separates the two. Every delivery is signed with your
+endpoint's secret, over the exact bytes of the body, and checking it is what
+tells you a call came from Reclack and that nothing was altered on the way.
+
+Verify before you parse, and certainly before you act. A handler that grants
+access on an unverified body is a handler that grants access to whoever found
+the URL.
 
 ## The header
 

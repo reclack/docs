@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600" width="1180" height="600" role="img" aria-label="The dashboard's Events tab, listing recent webhook delivery attempts and their status, beside a card showing total deliveries, failures and success rate.">
+  <defs>
+    <filter id="wcShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#11131a" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .t { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+      .tab { font-size: 15px; fill: #4b5162; }
+      .tab-on { font-size: 15px; font-weight: 600; fill: #533AFD; }
+      .h { font-size: 15px; font-weight: 600; fill: #11131a; }
+      .col { font-size: 13px; fill: #8a86a3; }
+      .cell { font-size: 14px; fill: #2b2f3a; }
+      .ok { font-size: 12.5px; font-weight: 600; fill: #15803d; }
+      .big { font-size: 26px; font-weight: 600; fill: #11131a; }
+      .big-ok { font-size: 26px; font-weight: 600; fill: #15803d; }
+      .big-no { font-size: 26px; font-weight: 600; fill: #b91c1c; }
+      .k { font-size: 13px; fill: #6f6b85; }
+      .rule { stroke: #edeaf5; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="1180" height="600" fill="#fbfbfd"/>
+
+  <!-- The console panel. -->
+  <g class="t">
+    <rect x="24" y="30" width="860" height="540" rx="16" fill="#ffffff" stroke="#e8e5f2" stroke-width="1.5"/>
+
+    <text class="tab" x="64" y="84">API keys</text>
+    <text class="tab" x="166" y="84">Webhooks</text>
+    <text class="tab-on" x="288" y="84">Events</text>
+    <text class="tab" x="366" y="84">Logs</text>
+    <rect x="286" y="98" width="60" height="2.5" rx="1.25" fill="#533AFD"/>
+    <line class="rule" x1="24" y1="99" x2="884" y2="99"/>
+
+    <!-- Which endpoint the list belongs to. -->
+    <rect x="64" y="130" width="236" height="42" rx="10" fill="#ffffff" stroke="#e2def2" stroke-width="1.5"/>
+    <text class="cell" x="84" y="157">production-webhook</text>
+    <path d="M 270 150 l 6 7 l 6 -7" fill="none" stroke="#8a86a3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text class="h" x="64" y="214">Delivery attempts</text>
+
+    <text class="col" x="64" y="252">Date</text>
+    <text class="col" x="196" y="252">Status</text>
+    <text class="col" x="330" y="252">Event</text>
+    <line class="rule" x1="64" y1="268" x2="844" y2="268"/>
+
+    <text class="cell" x="64" y="304">Today</text>
+    <rect x="196" y="286" width="84" height="25" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="210" y="303">200 OK</text>
+    <rect x="330" y="286" width="196" height="25" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="342" y="304" fill="#2b2f3a">payment.completed</text>
+    <line class="rule" x1="64" y1="326" x2="844" y2="326"/>
+
+    <text class="cell" x="64" y="362">23 Apr</text>
+    <rect x="196" y="344" width="84" height="25" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="210" y="361">200 OK</text>
+    <rect x="330" y="344" width="204" height="25" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="342" y="362" fill="#2b2f3a">checkout.completed</text>
+    <line class="rule" x1="64" y1="384" x2="844" y2="384"/>
+
+    <text class="cell" x="64" y="420">23 Apr</text>
+    <rect x="196" y="402" width="84" height="25" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="210" y="419">200 OK</text>
+    <rect x="330" y="402" width="132" height="25" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="342" y="420" fill="#2b2f3a">invoice.paid</text>
+    <line class="rule" x1="64" y1="442" x2="844" y2="442"/>
+
+    <text class="cell" x="64" y="478">22 Apr</text>
+    <rect x="196" y="460" width="84" height="25" rx="7" fill="#e8f6ec"/>
+    <text class="ok" x="210" y="477">200 OK</text>
+    <rect x="330" y="460" width="212" height="25" rx="6" fill="#f4f3f8"/>
+    <text class="m" x="342" y="478" fill="#2b2f3a">subscription.renewed</text>
+  </g>
+
+  <!-- The summary, lifted off the panel. -->
+  <g class="t" filter="url(#wcShadow)">
+    <rect x="800" y="110" width="344" height="332" rx="16" fill="#ffffff" stroke="#e8e5f2" stroke-width="1.5"/>
+  </g>
+  <g class="t">
+    <text class="h" x="832" y="156">Performance</text>
+
+    <text class="k" x="832" y="196">Total deliveries</text>
+    <text class="big" x="832" y="232">9</text>
+
+    <text class="k" x="1000" y="196">Successful</text>
+    <text class="big-ok" x="1000" y="232">9</text>
+
+    <text class="k" x="832" y="282">Failed</text>
+    <text class="big-no" x="832" y="318">0</text>
+
+    <text class="k" x="1000" y="282">Success rate</text>
+    <text class="big" x="1000" y="318">100%</text>
+
+    <path d="M 832 404 C 884 404, 896 356, 952 356 C 1008 356, 1020 404, 1112 404"
+          fill="none" stroke="#533AFD" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="832" y1="412" x2="1112" y2="412" stroke="#f0eefa" stroke-width="2"/>
+  </g>
+</svg>

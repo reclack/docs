@@ -1,0 +1,40 @@
+---
+title: "Retries and replay"
+description: "What happens when a delivery fails, when an endpoint pauses, and how to deliver an event again."
+---
+
+A delivery that does not get a `2xx` is retried. Nothing is lost while your
+endpoint is down, and nothing is lost while it does not exist yet.
+
+## How a retry behaves
+
+| Behaviour | Detail |
+| --- | --- |
+| Attempts | Up to six, spaced out rather than immediate |
+| Counts as failure | Any non-`2xx`, a timeout, or a connection error |
+| Response bodies | Captured and kept, so you can see what your endpoint said |
+| After repeated failures | The endpoint pauses, and the dashboard says so |
+
+A paused endpoint is not a deleted one. Fix the handler, resume it, and replay
+the deliveries you missed.
+
+## Replaying
+
+Every delivery is visible in the dashboard with its request, its response and
+its timing. Replay one from there, or through the API:
+
+```bash
+curl -X POST "https://api.reclack.com/v1/webhook-deliveries/whd_8Qd3/retry" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+A bad deploy should not cost you a day of events.
+
+## Before your endpoint exists
+
+The events are stored either way. List them while you are still building:
+
+```bash
+curl "https://api.reclack.com/v1/events?limit=20" \
+  -H "Api-Key: $RECLACK_KEY"
+```

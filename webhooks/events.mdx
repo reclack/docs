@@ -3,14 +3,13 @@ title: "Event types"
 description: "Everything Reclack emits, and what each one means."
 ---
 
-Event types read as `object.what_happened`, in the past tense, because an event
-is a record of something that already happened. The strings are part of the
-contract: they are added to, never renamed.
+An event is a record of something that already happened, which is why every
+type reads as `object.what_happened` in the past tense. Nothing here is a
+request for you to do something; it is a statement that something was done.
 
-<Frame caption="The events Reclack emits, grouped by the object they belong to">
-  <img className="block dark:hidden" src="/images/event-types.svg" alt="Payment, invoice, subscription and checkout events, each with a line saying when it fires." />
-  <img className="hidden dark:block" src="/images/event-types-dark.svg" alt="Payment, invoice, subscription and checkout events, each with a line saying when it fires." />
-</Frame>
+The strings are part of the contract. New ones are added over time; existing
+ones are never renamed. Subscribing to a type by name is safe, and a handler
+that ignores types it does not recognise will keep working as we add more.
 
 ## What every payload carries
 

@@ -1,0 +1,109 @@
+---
+title: "Set up webhooks"
+description: "Create an endpoint, read a delivery, and answer it the way Reclack expects."
+---
+
+An endpoint is a URL of yours that Reclack posts to when something happens.
+You choose which events it hears about, and you verify every delivery before
+acting on it.
+
+## Creating one
+
+Create one in the dashboard under **Developers**, then **Webhooks**, or through
+the API:
+
+```bash
+curl -X POST "https://api.reclack.com/v1/webhooks" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://acme.dev/hooks/reclack",
+    "event_types": ["subscription.renewed", "invoice.paid", "payment.failed"]
+  }'
+```
+
+The response includes a signing secret, shown once. Store it where your service
+can read it and nowhere else.
+
+```json
+{
+  "data": {
+    "id": "whe_7Fh2PqX9",
+    "url": "https://acme.dev/hooks/reclack",
+    "status": "active",
+    "secret": "whsec_9f1c4a2b8e7d0356",
+    "event_types": ["subscription.renewed", "invoice.paid", "payment.failed"]
+  }
+}
+```
+
+<Warning>
+The secret is shown once, at creation. If you lose it, roll it with
+`POST /v1/webhooks/{id}/secret` and update your service.
+</Warning>
+
+## What a delivery looks like
+
+```http
+POST /hooks/reclack HTTP/1.1
+Host: acme.dev
+Content-Type: application/json
+Reclack-Event: evt_4Kd9ZmPq
+Reclack-Signature: t=1792447200,v1=5d41402abc4b2a76b9719d911017c592
+
+{
+  "id": "evt_4Kd9ZmPq",
+  "type": "subscription.renewed",
+  "created_at": "2026-10-18T22:07:41Z",
+  "data": {
+    "id": "sub_4Kd9",
+    "customer_id": "cus_7Fh2PqX9",
+    "payment": "pay_2Pb8xk9",
+    "amount": "29.00",
+    "currency": "USDC",
+    "network": "base",
+    "next_charge_at": "2026-11-18T22:07:41Z",
+    "metadata": { "account_id": "acct_41" }
+  }
+}
+```
+
+| Header | Carries |
+| --- | --- |
+| `Reclack-Signature` | A timestamp and an HMAC over the body. See [Verifying](/webhooks/verifying). |
+| `Reclack-Event` | The event id, so you can deduplicate without parsing the body. |
+
+Every payload also carries the public ids of the objects it points at and the
+metadata you set yourself. See [Event types](/webhooks/events#what-every-payload-carries).
+
+## Responding
+
+Return `2xx` quickly. Anything else counts as a failure and the delivery is
+retried.
+
+```js
+app.post("/hooks/reclack", async (req, res) => {
+  // Verify first, acknowledge second, work third.
+  if (!verify(req)) return res.status(400).end();
+
+  await queue.push(req.body);   // do the slow part elsewhere
+  res.status(200).end();        // acknowledge within a few seconds
+});
+```
+
+<Tip>
+Acknowledge before you do the work. A handler that provisions an account, sends
+an email and writes to three tables before replying is a handler that will time
+out and receive the same event again.
+</Tip>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Verify a signature" href="/webhooks/verifying">
+    Check the HMAC against the raw body before you trust it.
+  </Card>
+  <Card title="Retries and replay" href="/webhooks/retries">
+    What happens when your endpoint is down, and how to catch up.
+  </Card>
+</CardGroup>

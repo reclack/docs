@@ -7,130 +7,61 @@ Billing happens while nobody is looking. A period opens at midnight, a
 collection confirms three blocks later, a retry succeeds on day six. Webhooks
 are how your application hears about all of it without polling.
 
-<Frame caption="Delivery is retried until your endpoint answers">
-  <img className="block dark:hidden" src="/images/webhook-delivery.svg" alt="An event delivered three times, failing twice with 502 and succeeding with 200 on the third attempt." />
-  <img className="hidden dark:block" src="/images/webhook-delivery-dark.svg" alt="An event delivered three times, failing twice with 502 and succeeding with 200 on the third attempt." />
-</Frame>
+## Get started
 
-## Setting up an endpoint
+<div className="rk-split">
+  <div>
+    <p>Register an endpoint, verify the signature on every delivery, and
+    acknowledge quickly. Reclack retries a delivery that fails, keeps what
+    your endpoint said back, and lets you replay anything you missed.</p>
 
-Create one in the dashboard under **Developers**, then **Webhooks**, or through
-the API:
+    <p>The events are stored whether or not an endpoint exists yet, so the
+    handler can be built after the fact.</p>
 
-```bash
-curl -X POST "https://api.reclack.com/v1/webhooks" \
-  -H "Api-Key: $RECLACK_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "url": "https://acme.dev/hooks/reclack",
-    "event_types": ["subscription.renewed", "invoice.paid", "payment.failed"]
-  }'
-```
+    <p><a href="/webhooks/setup">Set up your first endpoint</a></p>
+  </div>
+  <div>
+    <img className="block dark:hidden" src="/images/webhook-console.svg" alt="The dashboard's Events tab, listing recent delivery attempts with their status, beside a card showing total deliveries, failures and success rate." />
+    <img className="hidden dark:block" src="/images/webhook-console-dark.svg" alt="The dashboard's Events tab, listing recent delivery attempts with their status, beside a card showing total deliveries, failures and success rate." />
+  </div>
+</div>
 
-The response includes a signing secret, shown once. Store it where your service
-can read it and nowhere else.
+## Essentials
 
-```json
-{
-  "data": {
-    "id": "whe_7Fh2PqX9",
-    "url": "https://acme.dev/hooks/reclack",
-    "status": "active",
-    "secret": "whsec_9f1c4a2b8e7d0356",
-    "event_types": ["subscription.renewed", "invoice.paid", "payment.failed"]
-  }
-}
-```
+<CardGroup cols={3}>
+  <Card title="Set up an endpoint" href="/webhooks/setup">
+    Create one, read a delivery, and answer it correctly.
+  </Card>
+  <Card title="Retries and replay" href="/webhooks/retries">
+    What happens when your endpoint is down, and how to catch up.
+  </Card>
+  <Card title="Verify a signature" href="/webhooks/verifying">
+    Check the HMAC against the raw body before you act on anything.
+  </Card>
+  <Card title="Event types" href="/webhooks/events">
+    Every event we send, and what its payload carries.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    Deliveries repeat. Key your handler on the event id.
+  </Card>
+  <Card title="Test in sandbox" href="/environments">
+    Real events, test chains, nothing at stake.
+  </Card>
+  <Card title="Errors" href="/errors">
+    What a failure looks like, and which ones to retry.
+  </Card>
+  <Card title="API reference" href="/api-reference/webhooks/create-endpoint">
+    Endpoints, deliveries and secrets.
+  </Card>
+</CardGroup>
 
-<Warning>
-The secret is shown once, at creation. If you lose it, roll it with
-`POST /v1/webhooks/{id}/secret` and update your service.
-</Warning>
+## For platforms
 
-## What a delivery looks like
-
-```http
-POST /hooks/reclack HTTP/1.1
-Host: acme.dev
-Content-Type: application/json
-Reclack-Event: evt_4Kd9ZmPq
-Reclack-Signature: t=1792447200,v1=5d41402abc4b2a76b9719d911017c592
-
-{
-  "id": "evt_4Kd9ZmPq",
-  "type": "subscription.renewed",
-  "created_at": "2026-10-18T22:07:41Z",
-  "data": {
-    "id": "sub_4Kd9",
-    "customer_id": "cus_7Fh2PqX9",
-    "payment": "pay_2Pb8xk9",
-    "amount": "29.00",
-    "currency": "USDC",
-    "network": "base",
-    "next_charge_at": "2026-11-18T22:07:41Z",
-    "metadata": { "account_id": "acct_41" }
-  }
-}
-```
-
-| Header | Carries |
-| --- | --- |
-| `Reclack-Signature` | A timestamp and an HMAC over the body. See [Verifying](/webhooks/verifying). |
-| `Reclack-Event` | The event id, so you can deduplicate without parsing the body. |
-
-Every payload also carries the public ids of the objects it points at and the
-metadata you set yourself. See [Event types](/webhooks/events#what-every-payload-carries).
-
-## Responding
-
-Return `2xx` quickly. Anything else counts as a failure and the delivery is
-retried.
-
-```js
-app.post("/hooks/reclack", async (req, res) => {
-  // Verify first, acknowledge second, work third.
-  if (!verify(req)) return res.status(400).end();
-
-  await queue.push(req.body);   // do the slow part elsewhere
-  res.status(200).end();        // acknowledge within a few seconds
-});
-```
-
-<Tip>
-Acknowledge before you do the work. A handler that provisions an account, sends
-an email and writes to three tables before replying is a handler that will time
-out and receive the same event again.
-</Tip>
-
-## Retries
-
-| Behaviour | Detail |
-| --- | --- |
-| Attempts | Up to six, spaced out rather than immediate |
-| Counts as failure | Any non-`2xx`, a timeout, or a connection error |
-| Response bodies | Captured and kept, so you can see what your endpoint said |
-| After repeated failures | The endpoint pauses, and the dashboard says so |
-
-A paused endpoint is not a deleted one. Fix the handler, resume it, and replay
-the deliveries you missed.
-
-## Replaying
-
-Every delivery is visible in the dashboard with its request, its response and
-its timing. Replay one from there, or through the API:
-
-```bash
-curl -X POST "https://api.reclack.com/v1/webhook-deliveries/whd_8Qd3/retry" \
-  -H "Api-Key: $RECLACK_KEY"
-```
-
-A bad deploy should not cost you a day of events.
-
-## Before your endpoint exists
-
-The events are stored either way. List them while you are still building:
-
-```bash
-curl "https://api.reclack.com/v1/events?limit=20" \
-  -H "Api-Key: $RECLACK_KEY"
-```
+<CardGroup cols={2}>
+  <Card title="One endpoint, every merchant" href="/platforms/events">
+    Register at the platform level and receive your merchants' events too.
+  </Card>
+  <Card title="Acting for a merchant" href="/platforms/acting">
+    How a delivery tells you whose event it is.
+  </Card>
+</CardGroup>
