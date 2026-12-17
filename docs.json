@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Reclack Docs",
   "colors": {
-    "primary": "#533afd",
-    "light": "#8f7dff",
-    "dark": "#3b28c9"
+    "primary": "#533AFD",
+    "light": "#8F7DFF",
+    "dark": "#3B28C9"
   },
   "background": {
     "color": {
@@ -14,44 +14,196 @@
     }
   },
   "favicon": "/favicon.ico",
+  "styling": {
+    "codeblocks": "dark"
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Get started",
         "groups": [
           {
-            "group": "Get started",
+            "group": "Overview",
             "pages": [
-              "index",
+              "start/overview"
+            ]
+          },
+          {
+            "group": "Start building",
+            "pages": [
               "quickstart",
-              "guides/platforms",
+              "start/how-it-works",
+              "guides/objects"
+            ]
+          },
+          {
+            "group": "Your account",
+            "pages": [
               "authentication",
               "environments",
-              "networks",
-              "errors",
-              "idempotency"
+              "networks"
             ]
           },
           {
-            "group": "Core objects",
+            "group": "Reference",
             "pages": [
-              "guides/objects",
-              "guides/products-and-prices",
-              "guides/customers"
+              "start/glossary"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Payments",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "payments/overview"
             ]
           },
           {
-            "group": "Taking payments",
+            "group": "Taking a payment",
             "pages": [
               "guides/checkout",
               "guides/embedding",
-              "guides/appearance",
               "guides/payment-links",
-              "guides/invoices"
+              "payments/custom-amounts",
+              "guides/appearance"
             ]
           },
           {
-            "group": "SDKs and libraries",
+            "group": "After a payment",
+            "pages": [
+              "payments/confirming",
+              "payments/reconciling"
+            ]
+          },
+          {
+            "group": "Where you sell",
+            "pages": [
+              "guides/sell-anywhere"
+            ]
+          },
+          {
+            "group": "Getting paid",
+            "pages": [
+              "guides/settlement"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Billing",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "billing/overview"
+            ]
+          },
+          {
+            "group": "Products and pricing",
+            "pages": [
+              "guides/products-and-prices",
+              "billing/pricing",
+              "billing/chains"
+            ]
+          },
+          {
+            "group": "Subscriptions",
+            "pages": [
+              "guides/subscriptions",
+              "billing/approvals",
+              "billing/lifecycle",
+              "billing/failed-collections",
+              "billing/cancelling"
+            ]
+          },
+          {
+            "group": "Invoices",
+            "pages": [
+              "guides/invoices",
+              "billing/invoice-reminders",
+              "billing/charging-an-invoice"
+            ]
+          },
+          {
+            "group": "Usage",
+            "pages": [
+              "guides/usage-billing",
+              "billing/recording-usage"
+            ]
+          },
+          {
+            "group": "Customers and the portal",
+            "pages": [
+              "guides/customers",
+              "guides/customer-portal",
+              "billing/portal-sessions"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Platforms",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "platforms/overview"
+            ]
+          },
+          {
+            "group": "Building on Reclack",
+            "pages": [
+              "platforms/merchants",
+              "platforms/acting"
+            ]
+          },
+          {
+            "group": "Money and events",
+            "pages": [
+              "platforms/settlement",
+              "platforms/events"
+            ]
+          },
+          {
+            "group": "Access",
+            "pages": [
+              "platforms/keys",
+              "platforms/team"
+            ]
+          },
+          {
+            "group": "Launch",
+            "pages": [
+              "platforms/going-live",
+              "platforms/faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developers",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "developers/overview"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "webhooks/overview",
+              "webhooks/setup",
+              "webhooks/verifying",
+              "webhooks/retries",
+              "webhooks/events"
+            ]
+          },
+          {
+            "group": "Libraries",
             "pages": [
               "sdks/overview",
               "sdks/checkout-widget",
@@ -59,20 +211,12 @@
             ]
           },
           {
-            "group": "Recurring billing",
+            "group": "Behaviour",
             "pages": [
-              "guides/subscriptions",
-              "guides/usage-billing",
-              "guides/customer-portal"
-            ]
-          },
-          {
-            "group": "Money and events",
-            "pages": [
-              "guides/settlement",
-              "webhooks/overview",
-              "webhooks/verifying",
-              "webhooks/events"
+              "errors",
+              "idempotency",
+              "developers/rate-limits",
+              "developers/testing"
             ]
           }
         ]
@@ -81,9 +225,14 @@
         "tab": "API reference",
         "groups": [
           {
-            "group": "Overview",
+            "group": "General",
             "pages": [
-              "api-reference/introduction"
+              "api-reference/introduction",
+              "api-reference/standards",
+              "api-reference/permissions",
+              "api-reference/responses",
+              "api-reference/error-reference",
+              "api-reference/pagination"
             ]
           },
           {
@@ -204,26 +353,7 @@
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Dashboard",
-          "href": "https://app.reclack.com",
-          "icon": "gauge"
-        },
-        {
-          "anchor": "Playground",
-          "href": "https://playground.reclack.com",
-          "icon": "flask"
-        },
-        {
-          "anchor": "Status",
-          "href": "https://status.reclack.com",
-          "icon": "signal"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.png",
@@ -232,8 +362,8 @@
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hello@reclack.com"
+        "label": "Status",
+        "href": "https://status.reclack.com"
       },
       {
         "label": "Playground",
@@ -260,6 +390,95 @@
       "x": "https://x.com/tryreclack",
       "instagram": "https://instagram.com/tryreclack",
       "linkedin": "https://www.linkedin.com/company/reclack"
-    }
+    },
+    "links": [
+      {
+        "header": "Documentation",
+        "items": [
+          {
+            "label": "Quickstart",
+            "href": "https://docs.reclack.com/quickstart"
+          },
+          {
+            "label": "How the objects fit",
+            "href": "https://docs.reclack.com/guides/objects"
+          },
+          {
+            "label": "Building on Reclack",
+            "href": "https://docs.reclack.com/platforms/overview"
+          },
+          {
+            "label": "API reference",
+            "href": "https://docs.reclack.com/api-reference/introduction"
+          }
+        ]
+      },
+      {
+        "header": "Developers",
+        "items": [
+          {
+            "label": "Playground",
+            "href": "https://playground.reclack.com"
+          },
+          {
+            "label": "Sandbox",
+            "href": "https://docs.reclack.com/environments"
+          },
+          {
+            "label": "Webhooks",
+            "href": "https://docs.reclack.com/webhooks/overview"
+          },
+          {
+            "label": "llms.txt",
+            "href": "https://docs.reclack.com/llms.txt"
+          }
+        ]
+      },
+      {
+        "header": "Product",
+        "items": [
+          {
+            "label": "Reclack",
+            "href": "https://reclack.com"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://reclack.com/pricing"
+          },
+          {
+            "label": "Platforms",
+            "href": "https://reclack.com/platforms"
+          },
+          {
+            "label": "Dashboard",
+            "href": "https://app.reclack.com"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "Support",
+            "href": "mailto:hello@reclack.com"
+          },
+          {
+            "label": "Status",
+            "href": "https://status.reclack.com"
+          },
+          {
+            "label": "Privacy",
+            "href": "https://reclack.com/privacy"
+          },
+          {
+            "label": "Terms",
+            "href": "https://reclack.com/terms"
+          }
+        ]
+      }
+    ]
+  },
+  "seo": {
+    "indexing": "all"
   }
 }

@@ -65,3 +65,549 @@ nav[aria-label="Main"] a[href*="playground.reclack.com"]:hover {
 	border-color: rgb(var(--primary-light) / 0.65);
 	color: rgb(var(--primary-light));
 }
+
+/*
+ * The "On this page" rail, off by default.
+ *
+ * A list of the headings you can already see is the most generic thing a
+ * documentation theme offers, and it costs a fifth of the window. Short
+ * pages read down; the left sidebar navigates between them.
+ *
+ * The exception is a page long enough that you arrive looking for one
+ * section of it. Those are allow-listed here by their own path, so putting
+ * the rail back on a page is one line rather than a theme-wide setting.
+ *
+ * Matched from the row that holds both columns, because the rail comes
+ * first in the markup and a sibling combinator cannot look backwards.
+ */
+div:has(> #content-side-layout):has(
+		#content:not([data-page-href="/sdks/walletkit"]):not(
+				[data-page-href="/guides/checkout"]
+			):not([data-page-href="/sdks/checkout-widget"])
+	)
+	#content-side-layout {
+	display: none !important;
+}
+
+/*
+ * Figures, at the size of a figure.
+ *
+ * The diagrams are drawn wide so they stay sharp, and the theme was letting
+ * them run the full width of the prose at that scale. A diagram that is
+ * taller than the viewport is read by scrolling rather than at a glance.
+ */
+#content img,
+#content svg.mintlify-image {
+	max-width: min(100%, 44rem);
+	height: auto;
+	margin-inline: auto;
+}
+
+/*
+ * A screenshot carries more detail than a diagram and survives being
+ * smaller, so it is held tighter still.
+ */
+#content img[src$=".png"],
+#content img[src$=".jpg"] {
+	max-width: min(100%, 38rem);
+}
+
+/* ------------------------------------------------------------------ *
+ * The home page.
+ *
+ * A landing page rather than a document: a hero, a row of the things
+ * people actually arrive looking for, one worked example, and then the
+ * map. Written here rather than inline in the MDX so the page stays
+ * readable as prose with a few class names on it.
+ * ------------------------------------------------------------------ */
+
+.rk-home {
+	--rk-ink: #11131a;
+	--rk-muted: #5b6070;
+	--rk-line: rgba(17, 19, 26, 0.09);
+}
+
+.dark .rk-home {
+	--rk-ink: #f2f3f7;
+	--rk-muted: #a0a6b8;
+	--rk-line: rgba(255, 255, 255, 0.12);
+}
+
+/* The hero. Type on the left, a stack of the real product on the right. */
+.rk-hero {
+	position: relative;
+	overflow: hidden;
+	border-radius: 1.25rem;
+	/* Clear of the tab bar, which the hero was sitting flush against. */
+	margin-top: 2.5rem;
+	padding: 2.5rem 2rem;
+	background: linear-gradient(118deg, #533AFD 0%, #6450FE 48%, #6E7AFE 100%);
+	color: #fff;
+	display: grid;
+	gap: 2rem;
+	align-items: center;
+}
+
+@media (min-width: 60rem) {
+	.rk-hero {
+		/* The screenshot is landscape now, so giving it the larger share
+		   makes it wider without making the panel taller. */
+		grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+		padding: 2.75rem 3rem;
+	}
+
+}
+
+/* A faint grid on the gradient, so the panel has a surface rather than
+   being a flat wash of colour. */
+.rk-hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-image: linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+	background-size: 3.5rem 3.5rem;
+	mask-image: radial-gradient(120% 90% at 20% 0%, #000, transparent 72%);
+	pointer-events: none;
+}
+
+.rk-hero > * {
+	position: relative;
+}
+
+.rk-hero-eyebrow {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.rk-hero h1 {
+	margin: 1rem 0 0;
+	font-size: clamp(2rem, 1.2rem + 2.6vw, 3rem);
+	line-height: 1.08;
+	letter-spacing: -0.03em;
+	font-weight: 600;
+	color: #fff;
+	text-wrap: balance;
+}
+
+/* The second line in mono, like the reference: it names the thing the
+   product is, and the shift marks it as the subject rather than a flourish. */
+.rk-hero h1 .rk-mono {
+	display: block;
+	font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+	font-size: 0.86em;
+	letter-spacing: -0.02em;
+}
+
+.rk-hero p {
+	margin: 1.125rem 0 0;
+	max-width: 42ch;
+	font-size: 1rem;
+	line-height: 1.6;
+	color: rgba(255, 255, 255, 0.84);
+}
+
+.rk-hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-top: 1.75rem;
+}
+
+.rk-hero-actions a {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 0.625rem;
+	padding: 0.6875rem 1.125rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rk-hero-actions a:first-child {
+	background: #11131a;
+	color: #fff;
+}
+
+.rk-hero-actions a:first-child:hover {
+	background: #000;
+}
+
+.rk-hero-actions a + a {
+	border: 1px solid rgba(255, 255, 255, 0.45);
+	color: #fff;
+}
+
+.rk-hero-actions a + a:hover {
+	background: rgba(255, 255, 255, 0.14);
+}
+
+/* The stack. Three real screens, overlapped, cropped by the panel edge the
+   way the product would be if you were looking over somebody's shoulder. */
+.rk-hero-stack {
+	position: relative;
+	display: none;
+}
+
+@media (min-width: 60rem) {
+	.rk-hero-stack {
+		display: block;
+	}
+}
+
+/* Three overlapping cards, all of them inside the panel: the hero clips its
+   own overflow, so anything pushed past an edge disappears rather than
+   cropping the way it does in the reference.
+   Front to back, the nearest card is last. */
+/* One screenshot, at the size of the thing it is showing.
+   Three overlapping cards read as three thumbnails rather than as the
+   product, and each had to shrink to make room for the others.
+   The page-wide figure cap must not apply here, so it is overridden. */
+.rk-hero-stack img {
+	/* No display here. The light and dark copies are switched with the
+	   theme's own `block` / `hidden` utilities, and a display set on this
+	   selector outranks them, which showed both at once. */
+	/* Full width of its column, with the height following the crop. The
+	   earlier square framing had to be capped by height to keep the hero to
+	   a screenful, and capping the height is what kept the picture narrow. */
+	width: 100%;
+	max-width: 100% !important;
+	margin: 0 0 0 auto !important;
+	border-radius: 0.75rem;
+	box-shadow: 0 1px 2px rgba(10, 8, 40, 0.18),
+		0 28px 60px -24px rgba(10, 8, 40, 0.55);
+}
+
+/* The link row under the hero: four headed columns of plain links. */
+.rk-links {
+	display: grid;
+	gap: 2rem 2.5rem;
+	margin: 3rem 0 0;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 60rem) {
+	.rk-links {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.rk-links h3 {
+	margin: 0 0 0.875rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--rk-ink);
+}
+
+.rk-links ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.625rem;
+}
+
+.rk-links li {
+	margin: 0;
+}
+
+.rk-links a {
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	text-decoration: none;
+	color: rgb(var(--primary));
+}
+
+.dark .rk-links a {
+	color: rgb(var(--primary-light));
+}
+
+.rk-links a:hover {
+	text-decoration: underline;
+}
+
+/* "Browse by product": the same grid, with a line of explanation under
+   each link, because these are destinations rather than shortcuts. */
+.rk-products {
+	display: grid;
+	gap: 2rem 2.5rem;
+	margin: 1.5rem 0 0;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 60rem) {
+	.rk-products {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+.rk-products h3 {
+	margin: 0 0 1rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--rk-ink);
+}
+
+/* Definition lists do not survive the MDX pipeline, so each entry is a
+   link and a line of its own. */
+.rk-product + .rk-product {
+	margin-top: 1.125rem;
+}
+
+.rk-product > a {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+	color: rgb(var(--primary));
+}
+
+.dark .rk-product > a {
+	color: rgb(var(--primary-light));
+}
+
+.rk-product > a:hover {
+	text-decoration: underline;
+}
+
+.rk-product > p {
+	margin: 0.25rem 0 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--rk-muted);
+}
+
+/* The worked example: copy on the left, the code panel on the right. */
+.rk-example {
+	display: grid;
+	gap: 1.5rem;
+	align-items: start;
+	border-radius: 1rem;
+	border: 1px solid var(--rk-line);
+	padding: 1.5rem;
+	margin-top: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+	.rk-example {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+		gap: 2rem;
+		padding: 1.75rem;
+	}
+}
+
+.rk-example h3 {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--rk-ink);
+}
+
+.rk-example p {
+	margin: 0.75rem 0 0;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	color: var(--rk-muted);
+}
+
+/* The code block inside brings its own margin, which doubles the padding
+   the panel already gives it. */
+.rk-example > div:last-child > *:first-child {
+	margin-top: 0;
+}
+
+/*
+ * Chain marks in a table cell. Addressed by a class of ours rather than by
+ * the src, which the build rewrites. Smaller than the platform marks,
+ * because these sit beside a line of text rather than a heading.
+ */
+img.rk-chain {
+	display: inline-block;
+	width: 1.25rem !important;
+	height: 1.25rem !important;
+	max-width: none !important;
+	margin: 0 0.5rem 0 0 !important;
+	vertical-align: -0.25rem;
+	object-fit: contain;
+}
+
+/*
+ * The home page runs in Mintlify's custom mode, which drops the sidebar and
+ * with it the container that was holding the content to a column. Put one
+ * back, or the hero runs the full width of a desktop display.
+ */
+#content:has(.rk-home) {
+	max-width: 76rem;
+	margin-inline: auto;
+	padding-inline: 1.5rem;
+}
+
+/* Custom mode also drops the page's bottom spacing. */
+.rk-home {
+	padding-bottom: 4rem;
+}
+
+
+/*
+ * Headings on the home page.
+ *
+ * Custom mode drops the prose wrapper, and with it every heading size and
+ * every margin between sections. The page then reads as one undifferentiated
+ * column. These put the rhythm back, scoped to the home page so no ordinary
+ * documentation page is affected.
+ */
+/* Not the ones inside a card. A Card renders its title as a heading too, and
+   the plain descendant form was sizing those as section headings. Written as
+   an exclusion rather than a child combinator, because whether MDX wraps the
+   heading in anything is not ours to rely on. */
+.rk-home h2:not(.card h2):not(a h2) {
+	margin: 4.5rem 0 1.5rem;
+	font-size: 1.75rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	color: var(--rk-ink);
+}
+
+.rk-home h2:not(.card h2):not(a h2):first-of-type {
+	margin-top: 4rem;
+}
+
+/* The tab strip under "Build with Reclack" sat directly against the heading
+   above it and against the panel below. */
+.rk-home .tabs,
+.rk-home [data-component-part="tabs"] {
+	margin-top: 1.5rem;
+}
+
+/* The link row is the only block that follows the hero directly. */
+.rk-links {
+	margin-top: 3.5rem;
+}
+
+/*
+ * Cards.
+ *
+ * A card is a link, and its title should read as one. The theme paints it
+ * as body ink, which makes it a heading that happens to sit in a box.
+ *
+ * Both lines also come in at the body size, which is too heavy for a grid
+ * of six: the cards end up shouting over the section heading above them.
+ * Addressed by data-component-part, which is the theme's own hook, rather
+ * than by the utility classes beside it.
+ */
+[data-component-part="card-title"] {
+	color: rgb(var(--primary)) !important;
+	font-size: 0.9375rem !important;
+	line-height: 1.4 !important;
+}
+
+.dark [data-component-part="card-title"] {
+	color: rgb(var(--primary-light)) !important;
+}
+
+[data-component-part="card-content"] {
+	font-size: 0.875rem !important;
+	line-height: 1.5 !important;
+}
+
+/*
+ * A section landing's opening split: what this is on the left, a figure on
+ * the right. Stacks on a narrow window, where side by side would give both
+ * halves too little room to be worth having.
+ */
+.rk-split {
+	display: grid;
+	gap: 1.75rem;
+	align-items: center;
+	margin: 1.5rem 0 0;
+}
+
+@media (min-width: 64rem) {
+	.rk-split {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		gap: 3rem;
+	}
+}
+
+/* The figure brings its own top margin, which doubles the gap the grid is
+   already giving it. */
+.rk-split > div > :first-child {
+	margin-top: 0;
+}
+
+/* The console mock is a wide figure and carries its own padding, so it is
+   not held to the narrower cap the in-prose diagrams get. */
+.rk-split img {
+	max-width: 100% !important;
+	margin: 0 !important;
+}
+
+/*
+ * The platform marks.
+ *
+ * Written as plain markup rather than as a CardGroup. The theme's Card sizes
+ * its icon slot for a glyph, and the size it lands on depends on internals
+ * that are not ours to target: the build rewrites every src to a CDN URL, so
+ * selectors keyed on the path are fragile, and the slot's own classes change
+ * between releases. These are brand marks in a chooser and need to be
+ * legible, so the grid is ours and the sizes are stated here.
+ */
+.rk-logos {
+	display: grid;
+	gap: 0.75rem;
+	margin: 1.5rem 0 0;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 48rem) {
+	.rk-logos {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.rk-logo {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding: 0.875rem 1.125rem;
+	border: 1px solid rgba(17, 19, 26, 0.1);
+	border-radius: 0.875rem;
+}
+
+.dark .rk-logo {
+	border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Sized by height, with width left to the mark's own aspect: most are
+   square glyphs, WooCommerce is a wider bubble. A fixed slot keeps every
+   label on the same line whichever it is. */
+.rk-logo img {
+	height: 2rem !important;
+	width: auto !important;
+	max-width: 3.5rem !important;
+	margin: 0 !important;
+	flex: none;
+	object-fit: contain;
+	object-position: left center;
+}
+
+.rk-logo .rk-slot {
+	display: flex;
+	align-items: center;
+	flex: none;
+	width: 2.25rem;
+}
+
+.rk-logo span {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: #11131a;
+}
+
+.dark .rk-logo span {
+	color: #f2f3f7;
+}
