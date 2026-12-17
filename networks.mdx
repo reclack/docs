@@ -3,20 +3,27 @@ title: "Networks"
 description: "The chains Reclack settles on, what they are called in the API, and what differs between them."
 ---
 
-Reclack settles one asset, USDC, across several chains. The objects are the
-same wherever a payment lands: a price, a checkout, a subscription and an
-invoice do not change shape per network. What changes is where the money
-arrives and what the payer waits for.
+Reclack settles one asset, USDC, across several chains. The objects do not
+change per chain: a price, a checkout, a subscription and an invoice have the
+same shape wherever the money lands.
+
+What changes is practical rather than structural. Different chains cost the
+payer different amounts in gas, confirm in different times, and are held by
+different sets of people. A customer who already holds USDC on Base will pay
+on Base; asking them to bridge first is asking them not to pay.
+
+So the question this page answers is not which chain is best, but which ones
+to offer, and what each one costs the person paying.
 
 ## Live networks
 
 | Network | API name | Chain id | Recurring |
 | --- | --- | --- | --- |
-| Arc | `arc` | 5042 | Yes |
-| Base | `base` | 8453 | Yes |
-| Ethereum | `ethereum` | 1 | Yes |
-| Polygon | `polygon` | 137 | Yes |
-| Solana | `solana` | — | Yes |
+| <img className="rk-chain" src="/images/networks/arc.webp" alt="" />Arc | `arc` | 5042 | Yes |
+| <img className="rk-chain" src="/images/networks/base.webp" alt="" />Base | `base` | 8453 | Yes |
+| <img className="rk-chain" src="/images/networks/ethereum.webp" alt="" />Ethereum | `ethereum` | 1 | Yes |
+| <img className="rk-chain" src="/images/networks/polygon.webp" alt="" />Polygon | `polygon` | 137 | Yes |
+| <img className="rk-chain" src="/images/networks/solana.webp" alt="" />Solana | `solana` | — | Yes |
 
 ## Sandbox networks
 
@@ -25,11 +32,11 @@ a live key never address the same chain by accident.
 
 | Network | API name | Chain id |
 | --- | --- | --- |
-| Arc Testnet | `arc-testnet` | 5042002 |
-| Base Sepolia | `base-sepolia` | 84532 |
-| Ethereum Sepolia | `ethereum-sepolia` | 11155111 |
-| Polygon Amoy | `polygon-amoy` | 80002 |
-| Solana Devnet | `solana-devnet` | — |
+| <img className="rk-chain" src="/images/networks/arc.webp" alt="" />Arc Testnet | `arc-testnet` | 5042002 |
+| <img className="rk-chain" src="/images/networks/base.webp" alt="" />Base Sepolia | `base-sepolia` | 84532 |
+| <img className="rk-chain" src="/images/networks/ethereum.webp" alt="" />Ethereum Sepolia | `ethereum-sepolia` | 11155111 |
+| <img className="rk-chain" src="/images/networks/polygon.webp" alt="" />Polygon Amoy | `polygon-amoy` | 80002 |
+| <img className="rk-chain" src="/images/networks/solana.webp" alt="" />Solana Devnet | `solana-devnet` | — |
 
 ## Arc
 
