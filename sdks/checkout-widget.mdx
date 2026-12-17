@@ -3,8 +3,13 @@ title: "Checkout widget"
 description: "Take a payment inside your own page, inline or in a dialog, with @reclack/widget."
 ---
 
-The widget puts the Reclack checkout in your page. Your customer pays without
-leaving, and what they are asked to approve is still rendered by us.
+The widget puts the Reclack checkout inside your own page, inline or in a
+dialog. Your customer pays without leaving your site.
+
+What they are asked to approve is still rendered by us, inside an iframe on
+our origin. That split is the point of the package: you keep the surrounding
+experience, and the surface that states the amount and the approval stays one
+we serve, so nothing on your page can change it between reading and signing.
 
 <Frame caption="The checkout inline in a merchant's own page">
   <img className="block dark:hidden" src="/images/embed-inline.png" alt="A merchant checkout page with the Reclack checkout rendered inside it: the amount and order summary on the left, the network, the wallets the browser exposes and the pay button on the right." />

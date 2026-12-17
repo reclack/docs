@@ -3,14 +3,17 @@ title: "Errors"
 description: "The error envelope, the types we return, and what to do about each."
 ---
 
-Reclack answers with conventional HTTP status codes. A `2xx` means the call
-worked, a `4xx` means something about the request needs fixing, and a `5xx`
-means the problem is ours.
+Every integration spends more time on the failure paths than on the happy
+one, so it is worth knowing the shape of a Reclack error before you meet one.
 
-<Frame caption="Every error has a type, an optional code and a message for a person">
-  <img className="block dark:hidden" src="/images/error-shape.svg" alt="An error response body beside the four error types and the action each one calls for." />
-  <img className="hidden dark:block" src="/images/error-shape-dark.svg" alt="An error response body beside the four error types and the action each one calls for." />
-</Frame>
+The status code tells you the category. A `2xx` means the call worked, a
+`4xx` means something about the request needs fixing, and a `5xx` means the
+problem is ours. The body always has the same shape, whatever went wrong, so
+one handler can read every error the API returns.
+
+The practical question is usually which failures to retry. The short version:
+retry `429` and `5xx`, never retry the rest, and send an idempotency key on
+anything you might retry that writes.
 
 ## The envelope
 

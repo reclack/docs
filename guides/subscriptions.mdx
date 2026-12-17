@@ -3,14 +3,21 @@ title: "Subscriptions"
 description: "One approval, then periods that collect themselves."
 ---
 
-A subscription starts when a customer completes a recurring checkout. They sign
-one bounded authorization in their own wallet, and from then on Reclack runs
-the billing against it.
+A **subscription** is a customer paying you on a schedule. It starts when they
+complete a checkout for a recurring price, and from then on Reclack opens each
+billing period, collects, follows the transaction to a confirmed state and
+tells your application what happened.
 
-<Frame caption="What happens in every billing period">
-  <img className="block dark:hidden" src="/images/subscription-lifecycle.svg" alt="The period opens and makes one invoice. The collection runs against the signed authorization. The chain confirms. Your application receives subscription.renewed and invoice.paid." />
-  <img className="hidden dark:block" src="/images/subscription-lifecycle-dark.svg" alt="The period opens and makes one invoice. The collection runs against the signed authorization. The chain confirms. Your application receives subscription.renewed and invoice.paid." />
-</Frame>
+The mechanism underneath is different from card billing, and the difference
+matters. There is no stored credential. The customer signs one bounded
+approval in their own wallet at checkout, and every later collection runs
+against that approval. Nothing can be charged beyond the limit they agreed to,
+and they can revoke it without asking you.
+
+That one fact explains most of what follows: why you cannot create a
+subscription directly, why a failed collection is a state to recover from
+rather than an ending, and why a price change does not reach the people
+already subscribed.
 
 ## How one starts
 

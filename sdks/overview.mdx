@@ -3,9 +3,16 @@ title: "SDKs and libraries"
 description: "What Reclack publishes for the browser, and which piece to reach for."
 ---
 
-Reclack's API is plain HTTP and JSON, so nothing here is required. These
-packages exist because two jobs are genuinely awkward to do yourself: putting a
-payment inside your own page, and connecting a wallet in a browser.
+Reclack's API is plain HTTP and JSON, so none of this is required. You can
+build a complete integration with the HTTP client your language already has,
+and plenty of people do.
+
+Two jobs are genuinely awkward to do yourself, though, and both of them live
+in the browser: putting a payment inside your own page, and connecting a
+wallet. Those are the two packages below.
+
+There is no server SDK, for the same reason there is no server SDK for
+fetching a URL. The API is a dozen endpoints that take JSON and return JSON.
 
 ## What we publish
 

@@ -3,14 +3,16 @@ title: "Invoices"
 description: "Send a real bill, chase it on a schedule, and reconcile the payment."
 ---
 
-An invoice is a document, not a payment request. It carries line items, a memo,
-a tax identifier, a due date and a PDF, and it is paid from a wallet through
-the same hosted page as everything else.
+An **invoice** is a bill: line items, a total, a due date and a page the
+customer can pay it on. Reclack produces them in two ways.
 
-<Frame caption="One record, four states, from draft to paid">
-  <img className="block dark:hidden" src="/images/invoice-rail.svg" alt="An invoice document with line items and a total, beside the rail it travels: draft, sent, paying, paid." />
-  <img className="hidden dark:block" src="/images/invoice-rail-dark.svg" alt="An invoice document with line items and a total, beside the rail it travels: draft, sent, paying, paid." />
-</Frame>
+A subscription opens one on its own at the start of every period, and collects
+it against the approval the customer already signed. Those you rarely touch.
+
+The other kind you create yourself, for work that is not on a schedule: a
+project, a deposit, a balance owed. You send it, the customer pays it from a
+link that does not expire, and you hear about it on a webhook. That is the
+kind this page is about.
 
 ## Creating one
 

@@ -3,13 +3,17 @@ title: "Customers"
 description: "Keep payments attached to a person rather than to an address."
 ---
 
-A customer record is what turns a transfer into a relationship. Subscriptions,
-invoices, payments and the portal all hang off it.
+A **customer** is who is paying. The record holds an email, a name and your
+own identifier for them, and it is what subscriptions, invoices and payments
+hang off.
 
-<Frame caption="Your own id is the join between your records and ours">
-  <img className="block dark:hidden" src="/images/customers.svg" alt="A row in your database beside the Reclack customer, joined by the external_id field." />
-  <img className="hidden dark:block" src="/images/customers-dark.svg" alt="A row in your database beside the Reclack customer, joined by the external_id field." />
-</Frame>
+You mostly do not create one by hand. A customer is made for you when somebody
+pays, recognised by the wallet they signed from and the email they gave. That
+works until the same person pays from a second wallet, at which point Reclack
+has no way to know the two are the same.
+
+The fix is to send your own id. Doing that from the first payment is the
+single most useful thing you can do for your own reporting later.
 
 ## Creating one
 

@@ -3,14 +3,18 @@ title: "Settlement"
 description: "Where the money lands, and what Reclack does not do with it."
 ---
 
-Payments move from your customer's wallet to an address you control, on the
-network they paid on. Reclack never takes custody, never pools funds and never
-holds a balance between you and your customer.
+A **settlement account** is an address you own, nominated per chain, that
+payments land at. Reclack never holds your money: a payment moves from the
+payer's wallet to your address in one on-chain transaction, and we are not in
+the path.
 
-<Frame caption="Payers on the left, your registered addresses on the right">
-  <img className="block dark:hidden" src="/images/settlement.svg" alt="Several payer wallets routed through Reclack to the settlement address registered for each network." />
-  <img className="hidden dark:block" src="/images/settlement-dark.svg" alt="Several payer wallets routed through Reclack to the settlement address registered for each network." />
-</Frame>
+That is why there is no balance to withdraw, no payout schedule and no float.
+It is also why this page matters more than it looks: a chain with no
+settlement address behind it is never offered to a payer, because a payment on
+it would have nowhere to go.
+
+If customers are telling you a chain is missing at checkout, this is almost
+always the reason.
 
 ## Registering an address
 

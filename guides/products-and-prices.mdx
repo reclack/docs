@@ -3,19 +3,18 @@ title: "Products and prices"
 description: "Model what you sell, and what it costs, without hard-coding either."
 ---
 
-A product is the thing. A price is the deal. Keeping them apart means you can
-change what you charge without touching what you sell, and without rewriting
-your integration.
+A **product** is the thing you sell. A **price** is what it costs, how often,
+and on which chains. You define them once, and every checkout, subscription
+and invoice refers back to them.
 
-<Frame caption="One product, as many prices as the way you sell needs">
-  <img className="block dark:hidden" src="/images/catalog.svg" alt="A product record on the left linked to three prices: monthly and yearly on Base, and monthly on Ethereum." />
-  <img className="hidden dark:block" src="/images/catalog-dark.svg" alt="A product record on the left linked to three prices: monthly and yearly on Base, and monthly on Ethereum." />
-</Frame>
+Keeping the two apart is what lets you change what you charge without touching
+what you sell. A plan that goes from 29.00 to 34.00 is a new price under the
+same product, and your integration keeps pointing at the product.
 
-## Creating a product with its first price
+## Creating a product
 
-Most of the time you want both at once, so the create call accepts a nested
-price.
+A product needs a `name`. Everything else is optional, and most of the time
+you want a price alongside it, so the create call accepts a nested one.
 
 <CodeGroup>
 
@@ -53,50 +52,94 @@ const product = await reclack("/v1/products", {
 
 </CodeGroup>
 
-```json Response
+### name
+
+What the product is called. Your payers see it, on the checkout page and on
+the receipt, so write it the way you would write it on a pricing page.
+
+### description
+
+A line about what the buyer gets. Optional, and shown on the hosted page
+underneath the name.
+
+### price
+
+The nested price, created and attached in the same call. You can leave it out
+and add prices later; a product with no prices simply cannot be sold yet.
+
+### metadata
+
+Your own key-value data. It comes back on every read and on the webhook
+payloads, which is the normal way to carry your own plan id or tier without
+keeping a mapping table.
+
+## What comes back
+
+```json
 {
-  "data": {
-    "id": "prod_2Pb8xk9",
-    "name": "Pro Plan",
-    "description": "Everything in Starter, plus priority support",
-    "active": true,
-    "metadata": { "tier": "pro" },
-    "prices": [
-      {
-        "id": "price_7Fh2PqX9",
-        "product_id": "prod_2Pb8xk9",
-        "amount": "29.00",
-        "currency": "USDC",
-        "cadence": "monthly",
-        "interval_seconds": 2592000,
-        "network": "base",
-        "chain_id": 8453,
-        "active": true
-      }
-    ],
-    "created_at": "2026-10-18T22:07:41Z",
-    "updated_at": "2026-10-18T22:07:41Z"
-  }
+  "id": "prod_2Pb8xk9",
+  "name": "Pro Plan",
+  "description": "Everything in Starter, plus priority support",
+  "active": true,
+  "metadata": { "tier": "pro" },
+  "prices": [
+    {
+      "id": "price_7Fh2PqX9",
+      "product_id": "prod_2Pb8xk9",
+      "amount": "29.00",
+      "currency": "USDC",
+      "cadence": "monthly",
+      "interval_seconds": 2592000,
+      "network": "base",
+      "chain_id": 8453,
+      "active": true
+    }
+  ],
+  "created_at": "2026-10-18T22:07:41Z",
+  "updated_at": "2026-10-18T22:07:41Z"
 }
 ```
 
-## Cadences
+Store the price id. It is what a checkout is created from, and it is the one
+value your application needs to keep.
 
-| Cadence | Bills | Typical use |
-| --- | --- | --- |
-| `once` | A single payment | One-off purchases, top-ups |
-| `daily` | Every day | Short trials, high-frequency services |
-| `weekly` | Every week | Lightweight memberships |
-| `monthly` | Every month | Most SaaS plans |
-| `yearly` | Every year | Annual plans, usually at a discount |
+## How a price is priced
 
-If you need an interval the list does not cover, send `interval_seconds`
-instead and Reclack bills on that rhythm.
+Three fields decide what a price does.
+
+**`amount`** is a decimal string in whole units. `"29.00"` is 29 USDC. Always
+a string, never a number: a value that has been through a float is a value
+that may be off by a fraction of a cent.
+
+**`cadence`** is how often it charges. `once` for a single payment,
+`monthly` for most plans, and six others besides. Periods are counted in
+fixed days rather than calendar months, so a monthly price charges every 30
+days. See [Cadences and terms](/billing/pricing) for the full list and for
+how to end a plan after a set number of charges.
+
+**`networks`** is the set of chains it may be paid on. The payer picks one at
+checkout, which means they settle where their funds already are rather than
+bridging first.
+
+```json
+{
+  "amount": "29.00",
+  "cadence": "monthly",
+  "networks": ["base", "ethereum", "polygon"]
+}
+```
+
+<Note>
+Listing a chain is necessary but not sufficient. A chain is only offered to a
+payer if you also have a settlement address for it, because a payment with
+nowhere to land could not be delivered. See
+[Chains a price sells on](/billing/chains).
+</Note>
 
 ## Adding more prices
 
-A product can carry as many prices as you need. Add a yearly option next to the
-monthly one:
+A product carries as many prices as you need. A yearly option next to the
+monthly one is a second price under the same product:
 
 ```bash
 curl -X POST "https://api.reclack.com/v1/products/prod_2Pb8xk9/prices" \
@@ -109,34 +152,20 @@ curl -X POST "https://api.reclack.com/v1/products/prod_2Pb8xk9/prices" \
   }'
 ```
 
-<Tip>
-Changing a price is usually the wrong instinct. Create a new one and point new
-customers at it. Existing subscriptions keep the terms their customers agreed
-to, which is what the approval in their wallet was signed against.
-</Tip>
+This is also how you run a price change. Create the new price, point new
+checkouts at it, and leave the old one in place for the customers already on
+it.
 
-## Networks
-
-A price lists the networks it can settle on. The payer picks from that list at
-checkout, which means they can settle where their funds already are rather than
-bridging first.
-
-```json
-{
-  "amount": "29.00",
-  "cadence": "monthly",
-  "networks": ["base", "ethereum", "polygon"]
-}
-```
-
-You need a registered settlement address for each network you accept. See
-[Settlement](/guides/settlement).
+<Warning>
+Editing a price does not re-sign anybody's approval. An existing subscription
+keeps the terms it started on, because those are the terms the customer
+agreed to in their wallet. Changing the number in place makes your catalog
+disagree with what people are actually paying.
+</Warning>
 
 ## Retiring a price
 
-Deactivate rather than delete where a price has history. A deleted price takes
-its reporting with it, and a subscription that referenced it becomes harder to
-explain.
+Deactivate rather than delete, wherever a price has history.
 
 ```bash
 curl -X PATCH "https://api.reclack.com/v1/products/prod_2Pb8xk9/prices/price_7Fh2PqX9" \
@@ -145,8 +174,22 @@ curl -X PATCH "https://api.reclack.com/v1/products/prod_2Pb8xk9/prices/price_7Fh
   -d '{ "active": false }'
 ```
 
-An inactive price cannot start new subscriptions. The ones already running are
-untouched.
+An inactive price cannot start new subscriptions. The ones already running
+are untouched, and your reporting still resolves what they were sold at.
 
-Full parameters are in the [products](/api-reference/products/create) and
-[prices](/api-reference/prices/create) reference.
+Deleting takes that history with it, which turns a straightforward question
+about last quarter into an awkward one.
+
+## Next
+
+<CardGroup cols={3}>
+  <Card title="Cadences and terms" href="/billing/pricing">
+    Every cadence, custom intervals, and fixed-term plans.
+  </Card>
+  <Card title="Take a payment" href="/guides/checkout">
+    Turn a price into a page somebody can pay.
+  </Card>
+  <Card title="API reference" href="/api-reference/products/create">
+    Every parameter on products and prices.
+  </Card>
+</CardGroup>

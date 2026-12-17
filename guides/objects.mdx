@@ -3,8 +3,14 @@ title: "How the objects fit"
 description: "Products, prices, customers, checkouts, subscriptions, invoices and transactions."
 ---
 
-Reclack has a small object model, and most integrations only touch four or five
-of these. This page is the map.
+Reclack has a small object model. Most integrations touch four or five of
+these, and the rest exist for cases you may never hit.
+
+Reading this page first is worth ten minutes, because the objects are not
+arbitrary: each one exists because something has to outlive something else. A
+price outlives a checkout. A subscription outlives a price change. A
+transaction outlives everything, because it is the record of money that
+actually moved.
 
 <Frame caption="The objects, and how one leads to the next">
   <img className="block dark:hidden" src="/images/object-model.svg" alt="Product has prices. A price builds a checkout session. A customer pays it. That starts a subscription, which opens an invoice per period, settled by an onchain transaction." />

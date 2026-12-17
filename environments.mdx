@@ -3,13 +3,17 @@ title: "Environments"
 description: "Sandbox and live, what differs between them, and how to move over."
 ---
 
-Reclack has two environments. They share one API host, one set of endpoints and
-one object model. The key you present decides which one you are in.
+Reclack has two environments, sandbox and live. They share one API host, one
+set of endpoints and one object model, and the key you present decides which
+one you are in.
 
-<Frame caption="The same objects and the same events, on test chains or on mainnet">
-  <img className="block dark:hidden" src="/images/environments.svg" alt="Sandbox on the left with test tokens from a faucet, live on the right settling real money to your address." />
-  <img className="hidden dark:block" src="/images/environments-dark.svg" alt="Sandbox on the left with test tokens from a faucet, live on the right settling real money to your address." />
-</Frame>
+The sandbox is not a simulation. It is the same software, settling real
+transactions on public test chains with tokens from a faucet. A payment you
+make there confirms on a real block, raises the same events and produces the
+same records. What it does not involve is money anybody wants.
+
+That is why going live is a key swap and nothing else. There is no second
+integration to write and no code path that only runs in production.
 
 | | Sandbox | Live |
 | --- | --- | --- |

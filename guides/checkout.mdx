@@ -3,14 +3,19 @@ title: "Hosted checkout"
 description: "Create a session, send your customer to it, and hear about the result."
 ---
 
-A checkout session is a page we host and you brand. It lists the wallets the
-payer's browser exposes, lets them pick a network you accept, and states in
-words what they are approving before anything is signed.
+A **checkout session** is a page we host and you brand, created for one
+payment. You make it with an API call, send your customer to the URL it
+returns, and hear the result on a webhook.
 
-<Frame caption="One checkout, from your server to the chain and back">
-  <img className="block dark:hidden" src="/images/checkout-flow.svg" alt="Your server creates a session. The payer opens the page and picks a wallet. The wallet signs a bounded approval and today's payment. The chain confirms. Your server receives the events." />
-  <img className="hidden dark:block" src="/images/checkout-flow-dark.svg" alt="Your server creates a session. The payer opens the page and picks a wallet. The wallet signs a bounded approval and today's payment. The chain confirms. Your server receives the events." />
-</Frame>
+It exists because the hard part of taking a stablecoin payment is not the
+transfer, it is everything around it: finding out which wallets the payer's
+browser exposes, letting them pick a chain you actually settle on, and saying
+in plain words what they are about to sign. The hosted page does all of that
+on our origin, so you do not build or maintain any of it.
+
+A session is for one payment and it expires. If you want a page that can be
+paid many times and does not expire, that is a
+[payment link](/guides/payment-links) instead.
 
 ## Creating a session
 

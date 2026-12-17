@@ -3,14 +3,17 @@ title: "Idempotency"
 description: "How to retry safely, and where Reclack guarantees a request counts once."
 ---
 
-Networks fail halfway. A request times out, your worker retries, and the
-question is whether the first attempt had already done the work. Reclack
-answers that in a few places, and this page is honest about which.
+**Idempotency** is the property that doing something twice has the same effect
+as doing it once. It matters because networks fail halfway: a request times
+out, your worker retries, and nobody knows whether the first attempt had
+already done the work.
 
-<Frame caption="The same key twice means one record, not two charges">
-  <img className="block dark:hidden" src="/images/idempotency.svg" alt="Two identical calls carrying the same idempotency key, arriving at a single stored usage record billed once." />
-  <img className="hidden dark:block" src="/images/idempotency-dark.svg" alt="Two identical calls carrying the same idempotency key, arriving at a single stored usage record billed once." />
-</Frame>
+Reclack guarantees this in specific places rather than everywhere, and this
+page is honest about which. Knowing the difference is what stops a retry loop
+from billing somebody twice.
+
+The general rule: a read is always safe to repeat, and a write is safe to
+repeat when you give it a key that identifies the operation.
 
 ## Usage records
 

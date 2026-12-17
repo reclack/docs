@@ -3,10 +3,15 @@ title: "WalletKit"
 description: "Connect a wallet, read an address, read a balance, on EVM chains and on Solana."
 ---
 
-WalletKit is the wallet layer our own checkout runs on, published on its own so
-you can use it anywhere you need a wallet in a browser. It has nothing to do
-with taking a Reclack payment: reach for it when you need an address, a
-balance, or a connection of your own.
+WalletKit is the wallet layer our own checkout runs on, published separately
+so you can use it anywhere you need a wallet in a browser.
+
+It has nothing to do with taking a Reclack payment, and you do not need it to
+use the checkout. Reach for it when you need the wallet itself: an address, a
+balance, a connection, across EVM chains and Solana behind one interface.
+
+If you are building a payment, you want [the checkout
+widget](/sdks/checkout-widget) instead.
 
 ```sh
 npm install @reclack/walletkit

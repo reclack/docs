@@ -3,8 +3,12 @@ title: "Quickstart"
 description: "Create a plan, open a checkout, and take a sandbox payment."
 ---
 
-This walks through one complete payment in sandbox. Nothing here moves real
-money, and the same calls work against live once you swap the key.
+This walks through one complete payment in the sandbox: a product, a price, a
+checkout and a confirmed transaction. It takes about ten minutes.
+
+Nothing here moves real money. The sandbox settles on public test chains with
+tokens from a faucet, and the same calls work against live once you swap the
+key, so what you build here is what you ship.
 
 <Frame caption="The page your customer opens, carrying your name and the amount">
   <img className="block dark:hidden" src="/images/hosted-checkout.png" alt="The hosted checkout page: the statement on the left with the amount and the total due, and the wallet form on the right with the network, the detected wallets and the spending limit explained in words." />
@@ -120,16 +124,16 @@ A product with a price, a customer, a completed checkout, and a subscription
 that will collect on its own schedule. From here:
 
 <CardGroup cols={2}>
-  <Card title="Subscriptions" img="/images/cards/subscriptions.svg" href="/guides/subscriptions">
+  <Card title="Subscriptions" href="/guides/subscriptions">
     What happens on every billing period, and what to do when one fails.
   </Card>
-  <Card title="Webhooks" img="/images/cards/webhooks.svg" href="/webhooks/overview">
+  <Card title="Webhooks" href="/webhooks/overview">
     Verify the signature and act on events safely.
   </Card>
-  <Card title="Going live" img="/images/cards/going-live.svg" href="/environments">
+  <Card title="Going live" href="/environments">
     Swap the key, register a settlement address, and ship.
   </Card>
-  <Card title="API reference" img="/images/cards/api-reference.svg" href="/api-reference/introduction">
+  <Card title="API reference" href="/api-reference/introduction">
     Every endpoint, with its parameters and responses.
   </Card>
 </CardGroup>

@@ -3,18 +3,17 @@ title: "Embedding the checkout"
 description: "Put the checkout in your own site, and the allowlist that decides which sites may."
 ---
 
-An embedded checkout is the hosted page in an iframe on your site. The payer
-never leaves, and what they approve is still rendered on our origin, where your
-page cannot read or rewrite it.
+**Embedding** puts the hosted checkout inside your own page, in an iframe,
+instead of sending the payer somewhere else.
 
-Use [`@reclack/widget`](/sdks/checkout-widget) to put it there. This page is
-about the part that is not JavaScript: which sites are allowed to frame you,
-and what a browser does about it.
+The payer stays on your site and sees your layout around the payment. What
+they actually sign still renders on our origin, which is the point: the page
+that states the amount and the approval is served by us, so neither you nor
+anything injected into your page can alter it between what they read and what
+they sign.
 
-<Frame caption="An embedded checkout: your page around it, ours inside it">
-  <img className="block dark:hidden" src="/images/embed-inline.png" alt="A merchant checkout page with the Reclack checkout embedded in it, sized to fit the page rather than scrolling inside a box." />
-  <img className="hidden dark:block" src="/images/embed-inline-dark.png" alt="A merchant checkout page with the Reclack checkout embedded in it, sized to fit the page rather than scrolling inside a box." />
-</Frame>
+Because it is an iframe, you decide which sites may frame it. That allowlist
+is the one piece of configuration embedding adds.
 
 ## Allow your origin
 

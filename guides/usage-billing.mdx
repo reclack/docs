@@ -3,13 +3,17 @@ title: "Usage billing"
 description: "Record what your product served, and let the period bill itself."
 ---
 
-Metered plans bill in arrears on usage you record. The meter is yours. The
-adding up, the invoice and the collection are ours.
+**Usage billing** charges for what a customer consumed rather than for a flat
+plan. You report usage during the period; at the end of it, Reclack totals
+what you reported and collects that amount against the approval the customer
+already signed.
 
-<Frame caption="Usage accumulates through the period, and the close turns it into a bill">
-  <img className="block dark:hidden" src="/images/usage-period.svg" alt="Usage bars climbing across a month, and the invoice that opens when the period closes." />
-  <img className="hidden dark:block" src="/images/usage-period-dark.svg" alt="Usage bars climbing across a month, and the invoice that opens when the period closes." />
-</Frame>
+Billing is in arrears, which is the only way it can work: nobody knows what
+the period costs until the period is over. The approval still caps what can be
+taken, so a runaway month cannot charge beyond what the customer agreed to.
+
+Metered and flat lines can run side by side. A seat fee plus consumption is
+two prices on one subscription, not two subscriptions.
 
 ## Recording usage
 
