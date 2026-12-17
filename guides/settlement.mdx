@@ -21,7 +21,7 @@ always the reason.
 You need one address per [network](/networks) you accept.
 
 ```bash
-curl -X POST "https://api.reclack.com/v1/merchants/mer_2Pb8/settlement-accounts" \
+curl -X POST "https://api.reclack.com/v1/settlement-accounts" \
   -H "Api-Key: $RECLACK_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -42,7 +42,7 @@ Changing where a network settles affects future payments only. Nothing already
 sold changes, and nothing already settled moves.
 
 ```bash
-curl -X PATCH "https://api.reclack.com/v1/merchants/mer_2Pb8/settlement-accounts/acct_4Kd9" \
+curl -X PATCH "https://api.reclack.com/v1/settlement-accounts/acct_4Kd9" \
   -H "Api-Key: $RECLACK_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "address": "0x29C4f1B8e7A0d3C6b5E2a9F4c8D1e0A71053" }'
