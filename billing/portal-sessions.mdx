@@ -1,0 +1,82 @@
+---
+title: "How a customer signs in"
+description: "The wallet challenge, the email fallback, and the token that scopes a portal session to one customer."
+---
+
+The customer portal has no passwords. A customer proves who they are with the
+wallet they paid from, or with a code sent to the email on their record.
+
+Every portal route is anonymous until one of those succeeds, and scoped
+afterwards by a token naming exactly one customer of one merchant.
+
+## The wallet flow
+
+<Steps>
+  <Step title="Ask for a challenge">
+    `POST /v1/portal/:merchant/challenge` mints a nonce for the wallet
+    address. Each attempt spends one, which is why this route is throttled
+    harder than a read.
+  </Step>
+  <Step title="The wallet signs it">
+    In the browser, with no transaction and no gas. Signing a nonce costs
+    nothing and moves nothing.
+  </Step>
+  <Step title="Exchange the signature for a session">
+    `POST /v1/portal/:merchant/session` returns the portal token.
+  </Step>
+</Steps>
+
+This is the primary path, and it is the one to lead with: the customer already
+has the wallet open, and there is nothing for them to remember.
+
+## The email fallback
+
+A customer who paid from a wallet they no longer have, or who is on a device
+without one, uses email instead.
+
+<Steps>
+  <Step title="Request a code">
+    `POST /v1/portal/:merchant/email/challenge` sends a six-digit code to the
+    address on the customer record. Throttled tightly, because each call puts
+    mail in somebody's inbox.
+  </Step>
+  <Step title="Exchange the code for a session">
+    `POST /v1/portal/:merchant/email/session` returns the same portal token.
+  </Step>
+</Steps>
+
+Only the address already on the customer record receives a code. There is no
+way to use this route to discover whether an address is a customer.
+
+## The session
+
+The token scopes every later call to one customer of one merchant. With it:
+
+| Call | Returns |
+| --- | --- |
+| `GET /v1/portal/:merchant` | Whose portal this is, before anyone signs in. |
+| `GET /v1/portal/:merchant/me` | Their subscriptions, invoices and receipts. |
+| `POST /v1/portal/:merchant/signout` | Ends the session. |
+
+<Note>
+No merchant session works here. Your staff use the dashboard; the portal is
+for payers only. This is deliberate, and it means a leaked portal token
+exposes one customer rather than an account.
+</Note>
+
+## Linking a customer straight in
+
+Most products link to the portal from a billing page or a reminder email. The
+customer lands on the merchant's portal, signs with their wallet, and is in.
+You do not mint the session yourself.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Customer portal" href="/guides/customer-portal">
+    What the portal offers once they are in.
+  </Card>
+  <Card title="Customers" href="/guides/customers">
+    The record a session is scoped to.
+  </Card>
+</CardGroup>

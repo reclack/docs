@@ -1,0 +1,80 @@
+---
+title: "Chains a price sells on"
+description: "Which networks a payer may choose between, and what decides whether one is offered at all."
+---
+
+A price is not tied to one chain. It carries a set of them, and the payer
+picks at checkout from the ones that are actually available.
+
+The reason to offer more than one is simple: people pay from where their
+money already is. A customer holding USDC on Base will pay on Base. Asking
+them to bridge to the one chain you happen to accept is asking them to do
+work before they can give you money, and a good share of them will not.
+
+## Setting them
+
+```bash
+curl -X POST "https://api.reclack.com/v1/products/prod_4Km1XsQ8Tz/prices" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": "29.00",
+    "cadence": "monthly",
+    "networks": ["base", "polygon", "ethereum"]
+  }'
+```
+
+`networks` takes a list. `network` takes a single one and is the older form;
+new code should send the list.
+
+The amount is the same figure on every chain. `29.00` is 29 USDC whether the
+payer settles on Base or on Polygon, and what differs is only what the chain
+costs them in gas.
+
+## What a payer is actually offered
+
+Listing a chain on a price is necessary but not sufficient. At checkout, a
+chain appears only if all of these hold:
+
+<Steps>
+  <Step title="The price lists it">
+    It is in the price's `networks`.
+  </Step>
+  <Step title="The registry carries the asset on it">
+    There is a USDC contract configured for that chain. See
+    [Networks](/networks).
+  </Step>
+  <Step title="Something can settle there">
+    You have a settlement address for the chain, or, on a platform, your
+    platform does. A chain with nowhere to send the money is never offered,
+    because a payment on it could not be delivered. See
+    [Settlement](/guides/settlement).
+  </Step>
+</Steps>
+
+This is why a price can list four chains and a payer be shown two. If a chain
+you expect is missing, check the settlement address before anything else: it
+is almost always that.
+
+## Picking a set
+
+**Fewer is usually better.** Every chain you add is one more the payer has to
+choose between, and one more settlement address for you to watch.
+
+**Lead with the cheapest.** The payer pays the gas. A chain with high fees on
+a 9.00 USDC plan is a chain nobody will pick.
+
+**A subscription stays on its chain.** The chain is fixed when the approval is
+signed, because the approval lives in a contract on that chain. Adding a chain
+to a price later affects new subscriptions, not existing ones.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Networks and assets" href="/networks">
+    The chains Reclack supports, and in what.
+  </Card>
+  <Card title="Settlement" href="/guides/settlement">
+    Where a payment on each chain lands.
+  </Card>
+</CardGroup>

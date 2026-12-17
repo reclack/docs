@@ -1,0 +1,93 @@
+---
+title: "Lifecycle and events"
+description: "Every state a subscription moves through, what moves it, and which event you hear."
+---
+
+A subscription is always in exactly one of five states. Knowing which, and
+what moves it to the next, is most of what an integration needs.
+
+## The states
+
+| State | What it means |
+| --- | --- |
+| `incomplete` | The checkout is done but the chain has not confirmed the subscription yet. Nothing has been collected. |
+| `active` | Running. Periods open and collect on schedule. |
+| `past_due` | A collection failed and is being retried. Still a live subscription. |
+| `cancelled` | Ended deliberately, by the customer or by you. |
+| `expired` | Ended because it reached the end of its term. |
+
+<Note>
+`past_due` is not a failure state. It is a subscription that is mid-recovery,
+and most of them come back. Ending access the moment one appears is the single
+most common integration mistake on this rail.
+</Note>
+
+## How it moves
+
+<Steps>
+  <Step title="incomplete, on a completed checkout">
+    The customer signed, and `subscription.created` is sent. The chain has not
+    necessarily confirmed yet, which is why this state exists at all.
+  </Step>
+  <Step title="active, once the chain confirms">
+    From here the schedule takes over. Each period opens an invoice and
+    collects against the approval.
+  </Step>
+  <Step title="past_due, when a collection fails">
+    Reclack retries on your schedule. The invoice stays open throughout.
+  </Step>
+  <Step title="active again, when a retry succeeds">
+    The invoice is paid, `invoice.paid` is sent, and the subscription carries
+    on as if nothing happened.
+  </Step>
+  <Step title="cancelled or expired, at the end">
+    Cancelled when somebody ends it. Expired when it reaches the term set by
+    `billing_cycles`.
+  </Step>
+</Steps>
+
+## The events
+
+| Event | When |
+| --- | --- |
+| `subscription.created` | A checkout produced a subscription. |
+| `subscription.renewed` | A period collected successfully. |
+| `subscription.cancelled` | It ended deliberately. |
+| `invoice.paid` | A period's invoice was settled. |
+| `payment.failed` | A collection attempt failed. |
+| `invoice.overdue` | An invoice passed its due date unpaid. |
+| `invoice.uncollectible` | Recovery was given up on. |
+
+Full payloads are in [Event types](/webhooks/events).
+
+## What to act on
+
+**Grant access on `subscription.created`**, not on the checkout redirect. The
+redirect is a browser event and can be lost, faked or replayed. The webhook is
+signed.
+
+**Keep access on `payment.failed`.** Record it, and start whatever dunning
+your product does. Do not remove access on the first one.
+
+**Remove access on `subscription.cancelled`**, or at the end of a grace period
+you decide. This is the event that means the relationship is over.
+
+**Treat `invoice.uncollectible` as the end of recovery.** Reclack has stopped
+trying. Whatever you do about non-payment, do it now.
+
+<Warning>
+Every delivery can repeat. Key your handler on the event id, so the same event
+arriving twice changes nothing the second time. See
+[Idempotency](/idempotency).
+</Warning>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="When a collection fails" href="/billing/failed-collections">
+    What the retry schedule actually does.
+  </Card>
+  <Card title="Cancelling" href="/billing/cancelling">
+    How a cancel reaches the chain.
+  </Card>
+</CardGroup>

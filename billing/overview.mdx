@@ -1,0 +1,98 @@
+---
+title: "Billing"
+description: "Sell plans that renew on their own, recover the collections that fail, and let customers manage their own billing."
+sidebarTitle: "Overview"
+---
+
+Billing is everything that happens after the first payment. A customer signs
+one bounded approval in their wallet, and from then on Reclack opens each
+period, submits the collection, follows it to a confirmed state and tells your
+application what happened.
+
+## Get started
+
+<div className="rk-split">
+  <div>
+    <p>Define what you sell as a product with a recurring price. A customer
+    completes a checkout for that price, and the subscription is what the
+    completed checkout produces.</p>
+
+    <p>Each period opens an invoice and collects against the approval the
+    customer already signed. A collection that fails is retried on your
+    schedule rather than ending the subscription.</p>
+
+    <p><a href="/guides/subscriptions">How subscriptions work</a></p>
+  </div>
+  <div>
+    <img className="block dark:hidden" src="/images/billing-cycle.svg" alt="A subscription with one signed approval, opening an invoice each period and collecting against it, with a failed collection retried before the next period." />
+    <img className="hidden dark:block" src="/images/billing-cycle-dark.svg" alt="A subscription with one signed approval, opening an invoice each period and collecting against it, with a failed collection retried before the next period." />
+  </div>
+</div>
+
+## Products and pricing
+
+<CardGroup cols={3}>
+  <Card title="Products and prices" href="/guides/products-and-prices">
+    Define what you sell, and what it costs.
+  </Card>
+  <Card title="Cadences and terms" href="/billing/pricing">
+    Monthly, yearly, a custom interval, or a fixed number of charges.
+  </Card>
+  <Card title="Chains a price sells on" href="/billing/chains">
+    Which networks a payer may choose between.
+  </Card>
+</CardGroup>
+
+## Subscriptions
+
+<CardGroup cols={3}>
+  <Card title="How subscriptions work" href="/guides/subscriptions">
+    One approval, then periods that collect themselves.
+  </Card>
+  <Card title="The bounded approval" href="/billing/approvals">
+    What the customer signs, the cap it carries, and revoking it.
+  </Card>
+  <Card title="Lifecycle and events" href="/billing/lifecycle">
+    Every state a subscription moves through, and what we send.
+  </Card>
+  <Card title="When a collection fails" href="/billing/failed-collections">
+    Retries, past due, and recovering a subscription.
+  </Card>
+  <Card title="Cancelling" href="/billing/cancelling">
+    Who can cancel, how it reaches the chain, and when access ends.
+  </Card>
+  <Card title="Customers" href="/guides/customers">
+    Who is paying, and the id you know them by.
+  </Card>
+</CardGroup>
+
+## Invoices
+
+<CardGroup cols={3}>
+  <Card title="Invoices" href="/guides/invoices">
+    Line items, a due date, a PDF and a pay link.
+  </Card>
+  <Card title="Reminders and overdue" href="/billing/invoice-reminders">
+    Chasing an unpaid invoice on a schedule you set.
+  </Card>
+  <Card title="Charge an open invoice" href="/billing/charging-an-invoice">
+    Collect one immediately against an existing approval.
+  </Card>
+</CardGroup>
+
+## Usage and the portal
+
+<CardGroup cols={3}>
+  <Card title="Usage billing" href="/guides/usage-billing">
+    Metered plans billed in arrears on what you record.
+  </Card>
+  <Card title="Recording usage" href="/billing/recording-usage">
+    The call, its idempotency key, and when to send it.
+  </Card>
+  <Card title="Customer portal" href="/guides/customer-portal">
+    A hosted page where customers manage their own billing.
+  </Card>
+  <Card title="How a customer signs in" href="/billing/portal-sessions">
+    The wallet challenge, the email fallback, and the session token.
+  </Card>
+</CardGroup>

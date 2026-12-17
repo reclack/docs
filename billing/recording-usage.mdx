@@ -1,0 +1,76 @@
+---
+title: "Recording usage"
+description: "The call that records what a customer consumed, its idempotency key, and when to send it."
+---
+
+A metered plan bills in arrears on what you recorded during the period. You
+record it; Reclack totals it and collects at the end.
+
+Which means the usage records are the bill. If a report is missed, the
+customer is undercharged, and if one is sent twice, they are overcharged.
+Both of those are avoidable, and the field that avoids the second is
+`idempotency_key`.
+
+## The call
+
+```bash
+curl -X POST "https://api.reclack.com/v1/subscriptions/sub_7Fh2PqX9Lm/usage" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "quantity": 1200,
+    "idempotency_key": "run_8821",
+    "recorded_at": "2026-12-17T09:14:00Z",
+    "metadata": { "job": "export", "region": "eu" }
+  }'
+```
+
+| Field | Notes |
+| --- | --- |
+| `quantity` | What was consumed. Whole units. |
+| `idempotency_key` | Your own id for this record. Sending it twice records once. |
+| `recorded_at` | When it happened. Defaults to now. Decides which period it falls in. |
+| `metadata` | Yours. Comes back on reads, and is useful for disputes. |
+
+## Use the idempotency key
+
+This is the field that matters most and the one most often skipped.
+
+Usage reporting runs from queues, cron jobs and retry loops, all of which
+deliver twice sometimes. Without a key, a retried report doubles the
+customer's bill. With one, the second write is a no-op.
+
+Key it on the thing that happened, not on the moment you sent it: the job id,
+the request id, the row id. `run_8821` is a good key. A timestamp is not.
+
+## Send `recorded_at` for anything batched
+
+`recorded_at` decides which billing period the usage counts toward. If you
+report at midnight for the day just ended, and you do not set it, usage from
+the 31st lands in the next period.
+
+Set it to when the consumption actually happened and the boundary takes care
+of itself.
+
+## How often
+
+**Per event** is simplest and fine at low volume.
+
+**Batched** is better at high volume: aggregate per customer per hour and send
+one record with the total. The invoice shows a total either way.
+
+<Tip>
+Record during the period, not at the end of it. A single report at the close
+of the month is one failed job away from a customer being billed nothing.
+</Tip>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Usage billing" href="/guides/usage-billing">
+    How a metered plan is priced and invoiced.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    How keys behave across the API.
+  </Card>
+</CardGroup>

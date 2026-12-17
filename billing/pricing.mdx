@@ -1,0 +1,106 @@
+---
+title: "Cadences and terms"
+description: "How often a price charges, for how many periods, and how large an approval it asks the payer for."
+---
+
+A price says three things: how much, how often, and for how long. The first is
+`amount`. The other two are what this page is about.
+
+## Cadence
+
+`cadence` is required on every price.
+
+| Cadence | Charges |
+| --- | --- |
+| `daily` | Every day |
+| `weekly` | Every 7 days |
+| `monthly` | Every 30 days |
+| `every_3_months` | Every 90 days |
+| `every_6_months` | Every 180 days |
+| `yearly` | Every 365 days |
+| `custom` | Every `interval_seconds` |
+| `once` | A single charge, with no renewal |
+
+```bash
+curl -X POST "https://api.reclack.com/v1/products/prod_4Km1XsQ8Tz/prices" \
+  -H "Api-Key: $RECLACK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "amount": "29.00", "cadence": "monthly", "networks": ["base"] }'
+```
+
+<Note>
+Periods are counted in fixed days, not calendar months. A monthly price
+charges every 30 days, so a subscription started on the 1st of January is not
+guaranteed to charge on the 1st of February. If you need an exact calendar
+date, say so and we will go through the options.
+</Note>
+
+### A custom interval
+
+Set `cadence` to `custom` and give `interval_seconds`. This is for the plans
+that do not fit a named cadence, such as a 14-day cycle.
+
+```bash
+-d '{ "amount": "9.00", "cadence": "custom", "interval_seconds": 1209600 }'
+```
+
+### A one-off price
+
+`once` is a price that charges one time and never renews. It still belongs to
+a product and still goes through a checkout; it simply produces no
+subscription.
+
+## Ending the term
+
+`billing_cycles` ends the subscription after a set number of charges, counting
+the first one.
+
+```bash
+-d '{ "amount": "29.00", "cadence": "monthly", "billing_cycles": 12 }'
+```
+
+Twelve monthly charges, then the subscription expires. Omit it for an
+open-ended plan, which is what most subscriptions are.
+
+<Tip>
+This is not only a Reclack-side rule. `billing_cycles` becomes the contract's
+end date, so the term is enforced on chain and the payer approves exactly
+those charges and no more. A customer reading the approval in their wallet
+sees a term that matches what you sold them.
+</Tip>
+
+## Narrowing the approval
+
+`approval_periods` asks the payer for a smaller spending approval than
+Reclack's own horizon.
+
+```bash
+-d '{ "amount": "29.00", "cadence": "monthly", "approval_periods": 3 }'
+```
+
+The payer approves three periods' worth rather than the default horizon. It
+can only reduce the approval, never extend it.
+
+Why you might: a smaller cap is easier for a cautious customer to accept, and
+it limits exposure if your own systems misbehave. Why you might not: the
+approval runs out sooner, and the customer has to sign again to continue.
+
+See [The bounded approval](/billing/approvals) for what the cap means in
+practice.
+
+## Changing a price
+
+A price can be updated, but think of an existing subscription as having bought
+the terms it started on. Changing a price does not re-sign anybody's approval.
+For a genuine plan change, the customer completes a new checkout.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Chains a price sells on" href="/billing/chains">
+    Which networks a payer may choose between.
+  </Card>
+  <Card title="The bounded approval" href="/billing/approvals">
+    What the cap actually is, and what happens when it runs out.
+  </Card>
+</CardGroup>

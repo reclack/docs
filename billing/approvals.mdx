@@ -1,0 +1,91 @@
+---
+title: "The bounded approval"
+description: "What a customer signs once, the cap it carries, and what happens when it runs out or they revoke it."
+---
+
+Card billing stores a credential and charges it. Reclack does not. A customer
+signs one approval in their own wallet, bounded in amount, and every later
+collection runs against that.
+
+This is the part of the model worth understanding properly, because it is
+where stablecoin billing differs most from what your team already knows.
+
+## What the customer sees
+
+At checkout, before anything is signed, the page states in words what they are
+agreeing to: the amount now, the amount per period, and the total cap the
+approval covers.
+
+They approve a spending limit, not an open-ended mandate. Reclack never asks
+for unlimited access to a wallet, and never asks for a seed phrase or a
+private key.
+
+## The cap
+
+By default the approval covers Reclack's own horizon: enough periods that a
+normal subscription runs for a long time without the customer being asked
+again.
+
+Two things narrow it:
+
+- **`billing_cycles`** on the price ends the subscription after a set number
+  of charges, and becomes the contract's end date. The approval covers exactly
+  that term.
+- **`approval_periods`** on the price asks for a smaller cap without changing
+  the term. It can only reduce.
+
+Both are set when you create the price. See
+[Cadences and terms](/billing/pricing).
+
+## When the cap runs out
+
+A collection that would exceed the approved amount cannot be submitted. The
+subscription does not silently stop: the period still opens, the collection
+fails for an approval reason, and you hear about it the same way as any other
+failure.
+
+Recovering means the customer signs again. Send them to the portal, or to a
+fresh checkout, depending on how your product is shaped.
+
+<Tip>
+This is the main argument against setting `approval_periods` low. A three
+period cap on a monthly plan means asking the customer to sign again every
+quarter, and each of those is a chance for them to not bother.
+</Tip>
+
+## Revocation
+
+A customer can revoke the approval from their own wallet at any time, without
+telling you and without going through Reclack. That is a property of the rail
+rather than a gap in the product: the approval is theirs.
+
+What happens next is ordinary. The next collection fails, the subscription
+moves to past due, and `payment.failed` reaches your endpoint. Whether that
+ends access immediately or after a grace period is your decision, not ours.
+
+<Warning>
+Do not treat a single failed collection as a cancellation. A revoked approval
+and a temporarily empty wallet look identical from the outside, and the second
+one usually resolves itself. See
+[When a collection fails](/billing/failed-collections).
+</Warning>
+
+## What the approval does not cover
+
+- **Gas.** The payer pays network fees on their own transactions. The approval
+  is over the token being collected, nothing else.
+- **A different amount.** A price change does not re-sign an approval. An
+  existing subscription keeps the terms it started on.
+- **A different chain.** The approval lives in a contract on one chain. Moving
+  chains means a new subscription.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Lifecycle and events" href="/billing/lifecycle">
+    Every state a subscription moves through.
+  </Card>
+  <Card title="When a collection fails" href="/billing/failed-collections">
+    Retries, past due, and recovery.
+  </Card>
+</CardGroup>

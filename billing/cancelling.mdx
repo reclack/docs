@@ -1,0 +1,69 @@
+---
+title: "Cancelling"
+description: "Who can end a subscription, how the cancel reaches the chain, and when access should actually stop."
+---
+
+A subscription ends in one of two ways: somebody cancels it, or it reaches the
+end of its term and expires.
+
+## Who can cancel
+
+**The customer, from their own wallet.** This is the one that matters. The
+approval is theirs, and they can end it without asking you or us. They do it
+through the customer portal, or directly against the contract.
+
+**You, on their behalf.** Through the dashboard, for the support cases where
+a customer asks you to do it for them.
+
+Either way the result is the same: the chain agrees the subscription is over,
+`subscription.cancelled` is sent, and no further periods open.
+
+## What a cancel does not do
+
+**It does not refund anything.** A confirmed payment is final. The period
+already paid for runs to its end unless you decide otherwise.
+
+**It does not remove access.** Reclack tells you the subscription ended. What
+that means in your product is your decision, and most products let the
+customer keep what they paid for until the period they bought runs out.
+
+**It does not delete the record.** The subscription, its invoices and its
+transactions all remain, which is what reconciliation and support need.
+
+## Expiry is different
+
+A subscription with `billing_cycles` set ends on its own when it has taken
+that many charges. It moves to `expired`, not `cancelled`.
+
+Treat them differently in your product. Cancelled is somebody choosing to
+leave, and is worth a question about why. Expired is a plan that ran its
+course, and is worth an offer to renew.
+
+## Handling it
+
+```js
+case "subscription.cancelled": {
+  const sub = event.data;
+  // Ending access at the end of the paid period, not immediately: they
+  // paid for it.
+  await accounts.scheduleDowngrade(sub.customer_id, sub.current_period_end);
+  break;
+}
+```
+
+<Tip>
+If your product does end access immediately on cancel, say so at checkout.
+A customer who cancels on day two of a month they paid for, and loses access
+that second, will treat it as having been charged for nothing.
+</Tip>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Lifecycle and events" href="/billing/lifecycle">
+    Every state, and what moves between them.
+  </Card>
+  <Card title="Customer portal" href="/guides/customer-portal">
+    Where a customer cancels for themselves.
+  </Card>
+</CardGroup>

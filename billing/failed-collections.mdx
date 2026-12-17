@@ -1,0 +1,86 @@
+---
+title: "When a collection fails"
+description: "What Reclack does about a failed collection, what you should do, and when recovery stops."
+---
+
+A collection fails for ordinary reasons: the wallet was empty that morning, the
+chain was congested, the approval ran out, the customer revoked it. Most of
+those resolve on their own.
+
+Reclack treats a failure as a state to recover from, not an ending.
+
+## What happens automatically
+
+<Steps>
+  <Step title="The attempt is recorded">
+    With the chain, the reason and the attempt number. Nothing is guessed at
+    afterwards.
+  </Step>
+  <Step title="The subscription moves to past_due">
+    It is still a live subscription. The period's invoice stays open.
+  </Step>
+  <Step title="payment.failed reaches your endpoint">
+    With the subscription and the invoice it belongs to.
+  </Step>
+  <Step title="A retry is scheduled">
+    On a schedule that depends on why it failed. A problem on our side or the
+    chain's retries sooner and more often than one on the customer's.
+  </Step>
+  <Step title="A successful retry closes it">
+    The invoice is paid, `invoice.paid` is sent, and the subscription returns
+    to active. From the customer's point of view nothing happened.
+  </Step>
+</Steps>
+
+## Why the schedule differs by cause
+
+A failure that is not the customer's fault should not consume one of their
+dunning attempts. A submission that never reached the chain, or a confirmation
+we could not read, retries shortly and keeps retrying, because the money was
+always there.
+
+A failure that is the customer's, such as an empty wallet or a revoked
+approval, follows the dunning schedule: spaced further apart, and finite.
+
+## What you should do
+
+**Do not remove access on the first failure.** An empty wallet on the renewal
+morning is the most common failure there is, and it usually resolves within a
+day.
+
+**Tell the customer.** They are the only one who can fix most causes. A mail
+saying the renewal did not go through, with a link to the portal, recovers
+more subscriptions than anything Reclack can do alone.
+
+**Decide your grace period explicitly.** Reclack tells you the state; what it
+means for access is yours. Pick a number of days, write it down, and apply it
+consistently.
+
+**Watch for `invoice.uncollectible`.** That is Reclack giving up. If your
+product has an off switch, this is the event to wire it to.
+
+<Warning>
+A revoked approval and a temporarily empty wallet look identical from the
+outside: both are a collection that could not be made. Do not infer intent
+from a single failure.
+</Warning>
+
+## Recovering a subscription yourself
+
+If the customer has fixed their side and does not want to wait for the next
+scheduled retry, charge the open invoice directly. See
+[Charge an open invoice](/billing/charging-an-invoice).
+
+Where the cause was the approval running out or being revoked, no retry can
+succeed: the customer has to sign again. Send them to a fresh checkout.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Charge an open invoice" href="/billing/charging-an-invoice">
+    Collect one immediately rather than waiting.
+  </Card>
+  <Card title="Reminders and overdue" href="/billing/invoice-reminders">
+    Chasing an unpaid invoice on your own schedule.
+  </Card>
+</CardGroup>

@@ -1,0 +1,73 @@
+---
+title: "Reminders and overdue"
+description: "Chasing an unpaid invoice on a schedule you set, and what happens when one passes its due date."
+---
+
+An invoice you sent is a bill somebody has to act on. Reclack chases it for
+you, on a schedule you choose, and tells you when it goes past due.
+
+Two things are separate here and worth keeping separate. A **reminder** is
+something you send, deliberately, when you want to nudge. **Overdue** is a
+fact about the date that Reclack notices on its own and tells you about. You
+can use either without the other.
+
+## Sending reminders
+
+```bash
+curl -X POST "https://api.reclack.com/v1/invoices/inv_7Fh2PqX9Lm/reminders" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+This sends the reminder now, to the address on the invoice, with the same pay
+link the original carried. The link does not expire, so a reminder sent weeks
+later still works.
+
+## Overdue
+
+An invoice that passes its due date unpaid becomes overdue. Reclack sweeps for
+these and sends `invoice.overdue` once per invoice, with the amount, the
+currency and the date it was owed by.
+
+The status stays `open` rather than becoming a state of its own. Overdue is a
+fact about the date, not a change to the invoice, and a merchant reconciling
+against the API would find it open there too.
+
+```js
+case "invoice.overdue": {
+  const inv = event.data;
+  await crm.flagUnpaid(inv.customer, inv.code, inv.due_at);
+  break;
+}
+```
+
+## When recovery stops
+
+`invoice.uncollectible` is Reclack giving up on an invoice attached to a
+subscription. It has retried as far as the dunning schedule allows and will
+not try again.
+
+This is the event to act on if your product has an off switch. Everything
+before it is recoverable; this one is not.
+
+## Designing the chase
+
+**Lead with the portal.** A reminder that ends in a page where the customer
+can see the invoice and pay it converts better than one that ends in an email
+address.
+
+**Do not send daily.** An invoice chased every morning gets filtered. Space
+them out, and stop.
+
+**Say what happens next.** A reminder that mentions the date access ends is
+read differently from one that does not.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Charge an open invoice" href="/billing/charging-an-invoice">
+    Collect one immediately against an existing approval.
+  </Card>
+  <Card title="Invoices" href="/guides/invoices">
+    Line items, the PDF, and the pay link.
+  </Card>
+</CardGroup>

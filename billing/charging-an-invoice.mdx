@@ -1,0 +1,60 @@
+---
+title: "Charge an open invoice"
+description: "Collect an open invoice immediately against an approval the customer already signed."
+---
+
+An open invoice on a subscription normally collects on its own schedule. When
+you want it collected now, charge it.
+
+This is the manual version of what the scheduler does anyway. It does not
+jump any queue or bypass any rule; it simply starts the collection now
+instead of at the next scheduled attempt.
+
+```bash
+curl -X POST "https://api.reclack.com/v1/invoices/inv_7Fh2PqX9Lm/charge" \
+  -H "Api-Key: $RECLACK_KEY"
+```
+
+## When this is the right call
+
+**A customer fixed their wallet and does not want to wait.** They topped up,
+they told your support team, and the next scheduled retry is three days out.
+
+**You are winding down a dunning flow.** The customer clicked "pay now" in
+your own interface rather than in the portal.
+
+**A manual invoice is due and the customer has an approval.** The money can be
+taken without sending them anywhere.
+
+## What it needs
+
+The invoice has to be open, and there has to be an approval it can collect
+against. An invoice for a customer who never signed one, or whose approval has
+been revoked or exhausted, cannot be charged. Send them to a checkout instead.
+
+## What it does not do
+
+It does not bypass the approval. The cap the customer signed still applies,
+and a charge that would exceed it fails for the same reason a scheduled
+collection would.
+
+It does not skip the queue on chain. The collection is submitted and followed
+to a confirmed state like any other, so the response tells you it started, not
+that the money arrived. Wait for `invoice.paid`.
+
+<Warning>
+Charging is not idempotent by accident. If your interface has a "pay now"
+button, disable it once pressed and reconcile on the webhook, or a customer
+clicking twice starts two collections.
+</Warning>
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="When a collection fails" href="/billing/failed-collections">
+    The automatic retries this sits alongside.
+  </Card>
+  <Card title="Idempotency" href="/idempotency">
+    Making a repeated call safe.
+  </Card>
+</CardGroup>
