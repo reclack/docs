@@ -4343,7 +4343,7 @@
         ]
       }
     },
-    "/v1/merchants/{merchantId}/settlement-accounts": {
+    "/v1/settlement-accounts": {
       "post": {
         "summary": "Add settlement account",
         "description": "Register the address a network settles to.",
@@ -4398,18 +4398,6 @@
             }
           }
         },
-        "parameters": [
-          {
-            "name": "merchantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Your workspace id.",
-            "example": "mer_2Pb8"
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -4495,22 +4483,10 @@
               }
             }
           }
-        },
-        "parameters": [
-          {
-            "name": "merchantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Your workspace id.",
-            "example": "mer_2Pb8"
-          }
-        ]
+        }
       }
     },
-    "/v1/merchants/{merchantId}/settlement-accounts/{accountId}": {
+    "/v1/settlement-accounts/{accountId}": {
       "get": {
         "summary": "Retrieve settlement account",
         "description": "Retrieve one registered address.",
@@ -4566,16 +4542,6 @@
           }
         },
         "parameters": [
-          {
-            "name": "merchantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Your workspace id.",
-            "example": "mer_2Pb8"
-          },
           {
             "name": "accountId",
             "in": "path",
@@ -4644,16 +4610,6 @@
         },
         "parameters": [
           {
-            "name": "merchantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Your workspace id.",
-            "example": "mer_2Pb8"
-          },
-          {
             "name": "accountId",
             "in": "path",
             "required": true,
@@ -4686,7 +4642,7 @@
         }
       }
     },
-    "/v1/merchants/{merchantId}/settlement-balances": {
+    "/v1/settlement-balances": {
       "get": {
         "summary": "List settlement balances",
         "description": "What has settled, per network.",
@@ -4743,19 +4699,7 @@
               }
             }
           }
-        },
-        "parameters": [
-          {
-            "name": "merchantId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Your workspace id.",
-            "example": "mer_2Pb8"
-          }
-        ]
+        }
       }
     }
   },
