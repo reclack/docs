@@ -1,15 +1,19 @@
 ---
 title: "SDKs and libraries"
-description: "What Reclack publishes for the browser, and which piece to reach for."
+description: "What Reclack publishes for the browser and for apps, and which piece to reach for."
 ---
 
 Reclack's API is plain HTTP and JSON, so none of this is required. You can
 build a complete integration with the HTTP client your language already has,
 and plenty of people do.
 
-Two jobs are genuinely awkward to do yourself, though, and both of them live
-in the browser: putting a payment inside your own page, and connecting a
-wallet. Those are the two packages below.
+Two jobs are genuinely awkward to do yourself, and both of them live in the
+browser: putting a payment inside your own page, and connecting a wallet.
+Those are the first two packages below.
+
+Both jobs turn up again when your customers are in an app rather than a
+browser. [WalletKit for apps](/sdks/wallet-apps) is the same integration for
+Flutter, Swift and Kotlin.
 
 There is no server SDK, for the same reason there is no server SDK for
 fetching a URL. The API is a dozen endpoints that take JSON and return JSON.
@@ -22,6 +26,16 @@ fetching a URL. The API is a dozen endpoints that take JSON and return JSON.
 | [`@reclack/walletkit`](/sdks/walletkit) | A wallet picker and connection layer. No framework, one dependency | `npm i @reclack/walletkit` |
 | [`@reclack/walletkit-react`](/sdks/walletkit#your-framework) | The picker as a React component. Serves Preact too | `npm i @reclack/walletkit-react` |
 | [`@reclack/walletkit-vue`](/sdks/walletkit#your-framework) | The picker as a Vue component | `npm i @reclack/walletkit-vue` |
+
+For an app rather than a page:
+
+| Package | Platform | What it does |
+| --- | --- | --- |
+| [`reclack_walletkit`](/sdks/wallet-apps) | Flutter | Take a payment, connect a wallet, sign in |
+| [`ReclackWalletKit`](/sdks/wallet-apps) | Swift | Connect a wallet and sign in |
+| [`com.reclack:walletkit`](/sdks/wallet-apps) | Kotlin | Connect a wallet and sign in |
+
+Published to pub.dev, Swift Package Manager and Maven Central respectively.
 
 On npm, with every published version and its files:
 [@reclack/widget](https://www.npmjs.com/package/@reclack/widget),
@@ -52,6 +66,10 @@ That gives you `window.Reclack`, the same function the package exports.
     Use `@reclack/walletkit`. For an address, a balance, or a wallet connection
     that has nothing to do with a Reclack payment.
   </Card>
+  <Card title="Taking a payment in an app" icon="mobile" href="/sdks/wallet-apps">
+    Use WalletKit for apps. The same integration as the widget, for customers
+    in a Flutter, iOS or Android app rather than a browser.
+  </Card>
   <Card title="Calling the API" icon="server" href="/api-reference/introduction">
     Use your language's HTTP client. There is no server SDK yet, and the API is
     small enough that one buys you little.
@@ -71,9 +89,11 @@ key](/authentication#publishable-keys) in anything a visitor can read.
 
 ## Versions and support
 
-All four packages are published to npm under the `@reclack` scope, built as
-ESM, and ship their own TypeScript types. They are pre-1.0, so pin a version if
-you need the surface to hold still.
+All four browser packages are published to npm under the `@reclack` scope,
+built as ESM, and ship their own TypeScript types. They are pre-1.0, so pin a
+version if you need the surface to hold still.
+
+The app kits are pre-1.0 too, so pin a version there as well.
 
 `widget.js` on the CDN serves the current release and is cached for five
 minutes, so a fix reaches your pages without you editing any HTML.
