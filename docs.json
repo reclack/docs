@@ -207,7 +207,8 @@
             "pages": [
               "sdks/overview",
               "sdks/checkout-widget",
-              "sdks/walletkit"
+              "sdks/walletkit",
+              "sdks/wallet-apps"
             ]
           },
           {

@@ -1,0 +1,227 @@
+---
+title: "WalletKit for apps"
+description: "Take a Reclack payment and sign somebody in with their wallet, inside your own Flutter, iOS or Android app."
+---
+
+These are integration packages, the same job as [the checkout
+widget](/sdks/checkout-widget) and [WalletKit for the web](/sdks/walletkit),
+for a platform whose customers are in an app rather than a browser.
+
+They put a Reclack payment inside your own app: connect a wallet the customer
+already holds, have them approve the terms, and hand the transaction to us to
+settle. Nothing about them is specific to our own wallet app, which is simply
+one thing built on them.
+
+They also do wallet sign-in, so a customer can have an account with you
+without a password.
+
+## What we publish
+
+| Package | Platform | Published as |
+| --- | --- | --- |
+| `reclack_walletkit` | Flutter, iOS and Android | pub.dev |
+| `ReclackWalletKit` | Swift, iOS 16 and later | Swift Package Manager |
+| `com.reclack:walletkit` | Kotlin, Android | Maven Central |
+
+All three are pre-1.0, so pin a version if you need the surface to hold
+still.
+
+<CodeGroup>
+
+```yaml Flutter
+dependencies:
+  reclack_walletkit: ^0.1.0
+```
+
+```swift Swift
+.package(url: "https://github.com/reclack/walletkit-swift", from: "0.1.0")
+```
+
+```kotlin Kotlin
+dependencies {
+    implementation("com.reclack:walletkit:0.1.0")
+}
+```
+
+</CodeGroup>
+
+## Taking a payment
+
+Create the [checkout session](/guides/checkout) on your server, as you would
+for the web, and send its reference to your app. Your secret key stays on
+your server; the app only ever holds the reference.
+
+Reading a session is anonymous. The reference in the link is the capability,
+so a customer pays without signing in to anything.
+
+```dart
+final checkout = await kit.engine.checkout(reference);
+final network = checkout.networks.first;
+
+final runner = PaymentRunner(
+  connector: kit.connector,
+  engine: kit.engine,
+);
+
+await for (final progress in runner.pay(
+  checkout: checkout,
+  network: network,
+  payer: address,
+)) {
+  switch (progress.stage) {
+    case PaymentStage.approving:
+      // The token allowance, where a subscription needs one.
+    case PaymentStage.signing:
+      // The customer is approving the payment in their wallet.
+    case PaymentStage.submitted:
+      // progress.txHash exists. Not a payment yet.
+    case PaymentStage.settled:
+      // Billing says the chain agrees. Now it is a payment.
+  }
+}
+```
+
+The runner does what the hosted checkout does, in the same order and against
+the same contract: approve where an allowance is needed, wait for that
+approval to be mined, sign the payment, hand us the hash, then keep asking
+until billing confirms.
+
+<Warning>
+`submitted` is not `settled`. A transaction the wallet accepted can still
+fail or be reorganised out. Only `settled` means billing has seen the
+confirmations the merchant requires, so only `settled` should unlock what the
+customer bought.
+</Warning>
+
+## Signing in with a wallet
+
+One call opens the wallet picker, asks for a signature over a [Sign-In with
+Ethereum](https://eips.ethereum.org/EIPS/eip-4361) message, and stores the
+session that comes back.
+
+<CodeGroup>
+
+```dart Flutter
+final kit = ReclackWalletKit.create(
+  baseUrl: 'https://engine.reclack.com',
+  appName: 'Your app',
+  connector: ReownWalletConnector(
+    projectId: projectId,
+    requiredChainId: 8453,
+    context: () => navigatorKey.currentContext!,
+  ),
+);
+
+final result = await kit.connectAndSignIn();
+print(result.account.reference);
+```
+
+```swift Swift
+let kit = ReclackWalletKit(
+    baseUrl: URL(string: "https://engine.reclack.com")!,
+    connector: connector
+)
+
+let result = try await kit.connectAndSignIn()
+print(result.account.reference)
+```
+
+```kotlin Kotlin
+val kit = ReclackWalletKit.create(
+    baseUrl = "https://engine.reclack.com",
+    context = context,
+    connector = connector,
+)
+
+val result = kit.connectAndSignIn()
+println(result.account.reference)
+```
+
+</CodeGroup>
+
+A signature is never stored. What is kept is a refresh token, in the
+platform's own secure storage: the keychain on iOS,
+`EncryptedSharedPreferences` on Android. The kit refreshes the access token
+for you, and signs the person out if a refresh token is ever presented twice.
+
+Sign-in is optional. A payment needs a wallet connection, not an account.
+
+## Coming back
+
+`restore()` reads the stored session and returns the account, or null when
+there is nobody to restore. Call it before your first frame, so the app does
+not show a signed-out screen to somebody who is signed in.
+
+<CodeGroup>
+
+```dart Flutter
+final snapshot = await kit.restore();
+if (snapshot != null) {
+  // Signed in. snapshot.wallets holds every proved address.
+}
+```
+
+```swift Swift
+if let snapshot = try await kit.restore() {
+    // Signed in.
+}
+```
+
+```kotlin Kotlin
+val snapshot = kit.restore()
+if (snapshot != null) {
+    // Signed in.
+}
+```
+
+</CodeGroup>
+
+`signOut(everywhere: true)` ends every session on the account, not just this
+device's.
+
+## The account surface
+
+Each kit wraps the rest of the endpoints as methods: the account and its
+preferences, the wallets it has proved, and the sessions that are open.
+
+```dart
+await kit.engine.wallets();
+await kit.engine.linkWallet(address: address, message: message, signature: sig);
+await kit.engine.sessions();
+await kit.engine.updatePreferences(theme: 'dark');
+```
+
+A wallet is only ever added on a fresh signature from it. There is no call
+that adds an address somebody merely typed.
+
+## What a customer has paid
+
+Where your app shows somebody their own history, the Flutter package reads it
+from the chain rather than from your records:
+
+```dart
+final page = await kit.engine.payments();
+final subs = await kit.engine.subscriptions();
+final summary = await kit.engine.summary(window: 'month');
+```
+
+These come from the subscription manager contract, so a payment made through
+another checkout against the same contract is included.
+
+Amounts are raw token units, carried as `BigInt`. Divide by the token's
+decimals to display one. A `uint256` through a double is quietly the wrong
+number, which on a payment history is the worst kind of wrong.
+
+<Note>
+Payments and activity reads are Flutter only for now. The Swift and Kotlin
+kits cover sign-in, the account, wallets and sessions.
+</Note>
+
+## What these never do
+
+- **No secret key.** These run on a device somebody holds. Create checkout
+  sessions on your server and send the app the reference.
+- **No seed phrase, and no private key.** The wallet signs; the kit asks.
+- **No payment authorized by a stored preference.** Every charge is a
+  separate signature from the wallet itself.
+- **No payment treated as settled** until billing says the chain agrees.
