@@ -12,8 +12,8 @@ browser: putting a payment inside your own page, and connecting a wallet.
 Those are the first two packages below.
 
 Both jobs turn up again when your customers are in an app rather than a
-browser. [WalletKit for apps](/sdks/wallet-apps) is the same integration for
-Flutter, Swift and Kotlin.
+browser. [WalletKit in a native app](/sdks/walletkit#in-a-native-app) is the
+same integration for Flutter, Swift and Kotlin.
 
 There is no server SDK, for the same reason there is no server SDK for
 fetching a URL. The API is a dozen endpoints that take JSON and return JSON.
@@ -31,9 +31,9 @@ For an app rather than a page:
 
 | Package | Platform | What it does |
 | --- | --- | --- |
-| [`reclack_walletkit`](/sdks/wallet-apps) | Flutter | Take a payment, connect a wallet, sign in |
-| [`ReclackWalletKit`](/sdks/wallet-apps) | Swift | Connect a wallet and sign in |
-| [`com.reclack:walletkit`](/sdks/wallet-apps) | Kotlin | Connect a wallet and sign in |
+| [`reclack_walletkit`](/sdks/walletkit#in-a-native-app) | Flutter | Take a payment and connect a wallet |
+| [`ReclackWalletKit`](/sdks/walletkit#in-a-native-app) | Swift | Take a payment and connect a wallet |
+| [`com.reclack:walletkit`](/sdks/walletkit#in-a-native-app) | Kotlin | Take a payment and connect a wallet |
 
 Published to pub.dev, Swift Package Manager and Maven Central respectively.
 
@@ -66,9 +66,9 @@ That gives you `window.Reclack`, the same function the package exports.
     Use `@reclack/walletkit`. For an address, a balance, or a wallet connection
     that has nothing to do with a Reclack payment.
   </Card>
-  <Card title="Taking a payment in an app" icon="mobile" href="/sdks/wallet-apps">
-    Use WalletKit for apps. The same integration as the widget, for customers
-    in a Flutter, iOS or Android app rather than a browser.
+  <Card title="Taking a payment in an app" icon="mobile" href="/sdks/walletkit#in-a-native-app">
+    Use WalletKit in your app. The same integration as the widget, for
+    customers in a Flutter, iOS or Android app rather than a browser.
   </Card>
   <Card title="Calling the API" icon="server" href="/api-reference/introduction">
     Use your language's HTTP client. There is no server SDK yet, and the API is

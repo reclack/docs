@@ -1,6 +1,6 @@
 ---
 title: "WalletKit"
-description: "Connect a wallet in a browser, read an address, read a balance, on EVM chains and on Solana."
+description: "Connect a wallet, read an address, read a balance, on EVM chains and on Solana, in a browser or inside your own app."
 ---
 
 WalletKit is the wallet layer our own checkout runs on, published separately
@@ -11,8 +11,9 @@ use the checkout. Reach for it when you need the wallet itself: an address, a
 balance, a connection, across EVM chains and Solana behind one interface.
 
 If you are building a payment, you want [the checkout
-widget](/sdks/checkout-widget) instead. If you are building an app rather
-than a page, you want [WalletKit for apps](/sdks/wallet-apps).
+widget](/sdks/checkout-widget) instead. If you are building a Flutter, iOS or
+Android app rather than a page, skip to [In a native app](#in-a-native-app),
+which covers the same ground for the three mobile packages.
 
 ```sh
 npm install @reclack/walletkit
@@ -312,3 +313,225 @@ import type {
   ConnectResult,
 } from '@reclack/walletkit'
 ```
+
+## In a native app
+
+The three mobile packages do the same job as the browser kit above, for a
+platform whose customers are in an app rather than a page: connect a wallet
+the customer already holds, have them approve the terms, and hand the
+transaction to us to settle.
+
+Nothing about them is specific to our own wallet app, which is simply one
+thing built on them.
+
+### What we publish for apps
+
+| Package | Platform | Published as |
+| --- | --- | --- |
+| `reclack_walletkit` | Flutter, iOS and Android | pub.dev |
+| `ReclackWalletKit` | Swift, iOS 16 and later | Swift Package Manager |
+| `com.reclack:walletkit` | Kotlin, Android | Maven Central |
+
+All three are pre-1.0, so pin a version if you need the surface to hold
+still.
+
+<CodeGroup>
+
+```yaml Flutter
+dependencies:
+  reclack_walletkit: ^0.1.0
+```
+
+```swift Swift
+.package(url: "https://github.com/reclack/walletkit-swift", from: "0.1.0")
+```
+
+```kotlin Kotlin
+dependencies {
+    implementation("com.reclack:walletkit:0.1.0")
+}
+```
+
+</CodeGroup>
+
+### Taking a payment
+
+Create the [checkout session](/guides/checkout) on your server, as you would
+for the web, and send its reference to your app. Your secret key stays on
+your server; the app only ever holds the reference.
+
+<CodeGroup>
+
+```dart Flutter
+final reclack = Reclack();
+
+final open = await reclack.checkout.launch(
+  reference,
+  options: LaunchOptions(
+    onSuccess: (payment) => context.go('/thanks'),
+    onError: (message) => showError(message),
+    onClose: () => Navigator.pop(context),
+  ),
+);
+```
+
+```swift Swift
+let reclack = Reclack()
+
+let open = try await reclack.checkout.launch(
+    reference,
+    options: LaunchOptions(
+        onSuccess: { _ in router.go("/thanks") },
+        onError: { message in showError(message) },
+        onClose: { dismiss() }
+    )
+)
+```
+
+```kotlin Kotlin
+val reclack = Reclack()
+
+val open = reclack.checkout.launch(
+    reference,
+    LaunchOptions(
+        onSuccess = { navigate("/thanks") },
+        onError = { message -> showError(message) },
+        onClose = { finish() },
+    ),
+)
+```
+
+</CodeGroup>
+
+`launch` opens the hosted checkout in a browser tab over your app:
+SFSafariViewController on iOS, a Custom Tab on Android. Use the external
+launch mode for the system browser instead, where a wallet extension the
+payer relies on lives there.
+
+### Coming back
+
+A phone has no iframe to listen to, so a launched checkout finishes the way a
+web redirect does. Set the checkout's `redirect_url` to your own deep link,
+and hand the url you receive to the checkout you opened.
+
+```dart
+// Wherever your app handles incoming links.
+open.complete(incomingUri);
+
+final outcome = await open.result;
+if (outcome.isPaid) {
+  // outcome.transaction is the hash, where the return url carried one.
+}
+```
+
+Anything the url does not say is read as cancelled rather than paid. A payer
+who closes the tab must never look like money arriving.
+
+<Warning>
+`paid` is not settled. It reports what one device believes, and a device is
+not where money settles. Move somebody along with it; release what they
+bought on the webhook.
+</Warning>
+
+### Creating a checkout from the app
+
+For an app with no server of its own to call. Needs a publishable key, and
+can set less than a server can.
+
+```dart
+final reclack = Reclack(publicKey: 'pk_live_…');
+
+final session = await reclack.checkout.initialize(
+  const CheckoutParams(
+    amount: '20.00',
+    networks: ['base'],
+    redirectUrl: 'yourapp://pay/done',
+  ),
+);
+
+await reclack.checkout.launch(session.reference);
+```
+
+A secret key is refused outright. An app bundle is readable by anybody who
+downloads it, so a secret key in one is a secret key in everybody's hands.
+
+To send somebody to the hosted page with no tab to manage and no callbacks,
+`checkout.url(reference)` builds the link and `checkout.redirect(reference)`
+opens it.
+
+### Connecting a wallet
+
+```dart
+final connector = ReclackConnector(
+  context: () => navigatorKey.currentContext!,
+  identity: WalletAppIdentity(
+    name: 'Your app',
+    description: 'What your app does',
+    url: 'https://yourapp.com',
+    icons: ['https://yourapp.com/icon.png'],
+    nativeScheme: 'yourapp://',
+    universalLink: 'https://yourapp.com',
+  ),
+);
+
+final result = await connector.open(
+  onConnect: (result) => setState(() => address = result.address),
+  onCancel: () => Navigator.pop(context),
+  onError: (message) => showError(message),
+);
+```
+
+Closing the sheet is `onCancel`, not `onError`. A screen that shows a red
+banner because somebody changed their mind is a screen that nags.
+
+A `ConnectRequest` says what to ask for: the chain family, a chain id, the
+intent behind the connection, and the assets a balance is wanted for. The
+same shape as the browser kit's.
+
+### Paying in your own screen
+
+Where you would rather not hand the payer to a web page at all, run the
+payment against a wallet you connected yourself. The runner does what the
+hosted checkout does, in the same order and against the same contract:
+approve where an allowance is needed, wait for that approval to be mined,
+sign the payment, hand us the hash, then keep asking until billing confirms.
+
+```dart
+final runner = PaymentRunner(connector: connector, client: reclack.client);
+
+await for (final step in runner.pay(
+  checkout: await reclack.checkout.read(reference),
+  network: network,
+  payer: address,
+)) {
+  switch (step.stage) {
+    case PaymentStage.approving:  // the allowance a subscription needs
+    case PaymentStage.signing:    // the payer is approving in their wallet
+    case PaymentStage.submitted:  // step.txHash exists; not a payment yet
+    case PaymentStage.settled:    // Reclack says the chain agrees
+  }
+}
+```
+
+<Warning>
+`submitted` is not `settled`. A transaction the wallet accepted can still
+fail or be reorganised out. Only `settled` means billing has seen the
+confirmations the merchant requires, so only `settled` should unlock what the
+customer bought.
+</Warning>
+
+### Theming
+
+Each kit takes the same theme the browser kit does, so the wallet sheet and
+the hosted checkout look like your app rather than like ours. Set it on the
+connector for the wallet sheet, and pass a checkout theme when you build a
+checkout url or launch one.
+
+### What these never do
+
+- **No secret key.** These run on a device somebody holds. Create checkout
+  sessions on your server and send the app the reference.
+- **No seed phrase, and no private key.** The wallet signs; the kit asks.
+- **No payment authorized by a stored preference.** Every charge is a
+  separate signature from the wallet itself.
+- **No payment treated as settled** until billing says the chain agrees.
